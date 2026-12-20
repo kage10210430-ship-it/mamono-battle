@@ -1589,7 +1589,17 @@ function zHtml(kind,id){
       <div class="skill">とくい：${m.skill}<br>★3になると：${CL[m.cls].star3}<br><span style="color:var(--sub)">いまの強さ：HP ${Math.round(m.hp*k)}・${m.kind==='heal'?'回復 '+Math.round(m.heal*k):'攻撃 '+Math.round(m.atk*k)}（★1のとき）</span></div>`;
   }
   const k=id, d=E[k], s=P.seen[k];
-  return `${sprImg(k,'big'+(s?'':'" style="filter:brightness(0) opacity(.3)'))}<h3>${s?d.name:'？？？'}</h3><p>${s?d.desc:'バトルで出会うと記録される。'}</p>${s?`<div class="skill">HP ${d.hp}・攻撃 ${d.atk}${d.range?'・飛び道具':''}${d.boss?'・ボス':''}</div>`:''}`;
+  return `${sprImg(k,'big'+(s?'':'" style="filter:brightness(0) opacity(.3)'))}<h3>${s?d.name:'？？？'}</h3><p>${s?d.desc:'バトルで出会うと記録される。'}</p>${s?`<div class="skill">${zStat(k,d)}</div>`:''}`;
+}
+function zStat(k,d){
+  const f=n=>Math.round(n).toLocaleString('ja-JP'), tail=(d.range?'・飛び道具':'');
+  if(!d.boss) return `HP ${f(d.hp)}・攻撃 ${f(d.atk)}${tail}`;
+  const si=C.STAGES.findIndex(x=>x.boss===k), st=C.STAGES[si];
+  if(!st) return `HP ${f(d.hp)}・攻撃 ${f(d.atk)}${tail}・ボス`;
+  let t=`${stgLabel(si+1)}のボス：HP ${f(d.hp*st.hp)}・攻撃 ${f(d.atk*st.atk)}${tail}`;
+  const ura=C.STAGES.find(x=>x.ura&&x.boss!==k&&(x.waves||[]).some(w=>w&&w.mid&&w.mid.includes(k)));
+  if(ura) t+=`<br>裏ステージの中ボス：HP ${f(d.hp*(ura.midHp||.5))}・攻撃 ${f(d.atk*(ura.midAtk||.85))}`;
+  return t;
 }
 const ZV={kind:'m',i:0};
 function zOpen(kind,i,dir){
