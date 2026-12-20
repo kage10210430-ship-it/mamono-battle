@@ -331,12 +331,12 @@ const CONFIG = {
   MAX_SLOTS: 10,         // 出せる数の上限
   SLOT_COST_BASE: 4,     // 枠を1つ増やすのに使うコア（最初）
   SLOT_COST_STEP: 1,     // 枠を増やすたびに増えるコア（4→5→6→7…）
-  SELL_RATE: 0.7,        // 売却で戻る割合：かかったコアの合計×0.7を四捨五入（★1=2・★2=4・★3=8・虹★1=17・虹★2=34・虹★3=67・稲妻=134）
+  SELL_RATE: 0.7,        // 売却で戻る割合：かかったコアの合計×0.7を四捨五入（★1=2・★2=4・★3=8・虹★1=17・虹★2=34・稲妻=67）
   BENCH_SIZE: 16,        // 手持ちの数（8マス×2段）
   WAVE_REWARD_BASE: 5,   // WAVEクリアでもらえるコア = BASE + STEP × WAVE数（6,7,8…コア）
   WAVE_REWARD_STEP: 1,
   SHARDS_PER_CORE: 3,    // 敵を倒すとコアのかけら（ゴロイワは2個）。これだけ集まると1コアになる
-  STAR_MUL: [1, 1.5, 2.25, 3.6, 6, 9, 15],   // ★1・★2・★3・虹★1・虹★2・虹★3・稲妻の星 の HP・攻撃・回復の倍率（★3以上は特別な効果も）
+  STAR_MUL: [1, 1.5, 2.25, 3.6, 6, 12],   // ★1・★2・★3・虹★1・虹★2・稲妻の星 の HP・攻撃・回復の倍率（★3以上は特別な効果も）
   GOD: { DAMAGE: 120 },               // 神の力：敵全体へのダメージ。1ゲーム（ステージ1回の挑戦）につき1回だけ使える
   UNIT_SIZE: 0.95, BOSS_SIZE: 2.2, MID_SIZE: 1.55, MID_PCT: 0.4,   // 中ボスの大きさ・割合ダメージの倍率    // キャラの見た目の大きさ（全員共通、ボスだけ大きい）
   RADIUS: 0.38, BOSS_RADIUS: 0.78,    // ぶつかり判定の半径
@@ -540,7 +540,7 @@ const needOf=lv=>C.LV_NEED[clamp(lv,1,C.LV_NEED.length)-1];
 const lvFrac=o=>o.lv>=C.MAX_LV?'':`<span class="pips">${o.pc||0}/${needOf(o.lv)}</span>`;
 const lvPips=o=>o.lv>=C.MAX_LV?'':'<span class="pips">'+'●'.repeat(o.pc||0)+'○'.repeat(needOf(o.lv)-(o.pc||0))+'</span>';
 const s3=v=>v.star>=3;
-const starName=n=>n<=3?'★'+n:n<=6?'虹★'+(n-3):'稲妻の星';
+const starName=n=>n<=3?'★'+n:n<=5?'虹★'+(n-3):'稲妻の星';
 const aoeOf=(v,m)=>(m.aoe||0)*(s3(v)&&(m.cls==='magic'||m.cls==='arcane')?1.4:1);
 const rateOf=(v,m)=>m.rate*(s3(v)?(m.cls==='warrior'?.8:m.cls==='ranged'?.77:1):1);
 const tauntOf=v=>(M[v.type].taunt||0)*(s3(v)?1.5:1);
@@ -1865,7 +1865,7 @@ function glint(x,y,s,col){
   ctx.beginPath();ctx.moveTo(x-s*1.6,y);ctx.lineTo(x,y+s*.3);ctx.lineTo(x+s*1.6,y);ctx.lineTo(x,y-s*.3);ctx.closePath();ctx.fill();
   ctx.restore();
 }
-const ringOf=n=>n===1?null:n===2?'#3fa9f5':n===3?'#ffc531':n<=6?`hsl(${(now*160)%360},95%,60%)`:'#8fe3ff';
+const ringOf=n=>n===1?null:n===2?'#3fa9f5':n===3?'#ffc531':n<=5?`hsl(${(now*160)%360},95%,60%)`:'#8fe3ff';
 /* ===== 演出の部品：発光・粒子・魔法陣・稲妻・フレア ===== */
 const GLOWC={};
 function glowSpr(col){
@@ -2022,7 +2022,7 @@ function starArcs(x,y,R,t,n,spark){
 }
 /* 大きなエンブレムの星（合体の演出・一覧で使う） */
 function drawEmblem(n,x,y,R,t,al=1){
-  const lt=n>=7, rb=n>=4&&!lt, sv=n===1, rim=lt?'90,170,255':rb?rgbH(t*140):sv?'190,210,255':'255,185,50';
+  const lt=n>=6, rb=n>=4&&!lt, sv=n===1, rim=lt?'90,170,255':rb?rgbH(t*140):sv?'190,210,255':'255,185,50';
   ctx.save();ctx.globalAlpha=al;
   ctx.save();ctx.globalCompositeOperation='lighter';
   bloom(x,y,R*3.3,rim,(lt?.32:.45)*al);
@@ -2058,12 +2058,12 @@ function drawEmblem(n,x,y,R,t,al=1){
   ctx.restore();
 }
 function emblemRow(n,x,y,R,t,al=1){
-  const k=n<=3?n:n<=6?n-3:1, r=k>1?R*.72:R, gap=r*2.15;
+  const k=n<=3?n:n<=5?n-3:1, r=k>1?R*.72:R, gap=r*2.15;
   for(let i=0;i<k;i++) drawEmblem(n,x+(i-(k-1)/2)*gap,y,r,t+i*.21,al);
 }
 /* 斜めの太字が飛びこんでくる文字 */
 function slamText(txt,x,y,size,tt,T,al=1){
-  if(tt<0) return; const lt=T>=7, rb=T>=4&&!lt;
+  if(tt<0) return; const lt=T>=6, rb=T>=4&&!lt;
   const e=Math.min(1,tt/.22), sc=1+1.3*(1-easeOut(e)), a=Math.min(1,tt/.07)*al, fs=size*sc;
   ctx.save();ctx.translate(x,y);ctx.transform(1,0,-.24,1,0,0);
   ctx.font=`900 ${Math.max(9,Math.round(fs))}px "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2117,7 +2117,7 @@ function drawStars(n,x,y,s){
   const R=s*.52, t=now;
   if(n<=3){const gap=R*1.95;for(let i=0;i<n;i++)drawStar(x+(i-(n-1)/2)*gap,y,R,n===1?'silver':'gold',t+i*.18);
     if(n===3){const ph=t*.6,cyc=Math.floor(ph),f=ph-cyc;crossGlint(x+(hash(cyc,3)-.5)*gap*2,y-R*.4,R*1.8,'255,215,130',Math.pow(Math.sin(f*Math.PI),4));}return;}
-  if(n<=6){const k=n-3,gap=R*2.25,rim=rgbH(t*160);
+  if(n<=5){const k=n-3,gap=R*2.25,rim=rgbH(t*160);
     ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,R*(2.4+1.3*k),rim,.55);flare(x,y,R*(4.5+1.5*k),rim,.75);ctx.restore();
     for(let i=0;i<k;i++){const sx=x+(i-(k-1)/2)*gap;drawStar(sx,y,R*1.2,'rainbow',t+i*.3);ctx.save();ctx.globalCompositeOperation='lighter';bloom(sx,y,R*.7,'255,255,255',.45);ctx.restore();}
     const ph=t*.9+n,cyc=Math.floor(ph),f=ph-cyc;crossGlint(x+(hash(cyc,n)-.5)*gap*k,y-R*.5,R*2.2,rgbH(t*200),Math.pow(Math.sin(f*Math.PI),3));
@@ -2132,7 +2132,7 @@ function drawStars(n,x,y,s){
 /* 虹・稲妻の段階のキャラのオーラ */
 function tierAura(n,x,foot,S){
   if(n<4) return;
-  const lt=n>=7, C1=lt?'110,195,255':rgbH(now*160);
+  const lt=n>=6, C1=lt?'110,195,255':rgbH(now*160);
   ctx.save();ctx.globalCompositeOperation='lighter';
   bloom(x,foot-S*.45,S*(.9+.06*Math.sin(now*5)),C1,lt?.5:.42);
   ctx.save();ctx.translate(x,foot);ctx.scale(1,.32);
@@ -2158,7 +2158,7 @@ function fxSummon(x,y,v){
   if(v){v.pop=.72;v.hit=.75;}
 }
 function fxMerge(x,y,T,v,bi){
-  const rb=T>=4&&T<7, lt=T>=7, big=lt?1.7:rb?1.35:T===3?1.12:1, col=lt?'140,210,255':rb?'255,255,255':'255,215,110';
+  const rb=T>=4&&T<6, lt=T>=6, big=lt?1.7:rb?1.35:T===3?1.12:1, col=lt?'140,210,255':rb?'255,255,255':'255,215,110';
   addFx({k:'mrg3',x,y,T,u:v,bi,label:starName(T),life:lt?2.3:rb?1.95:1.45,top:1,dim:lt?.8:rb?.62:T===3?.25:0});
   suckIn(x,y,lt?30:rb?26:16,1.1*big,col,rb,true);
   const D=.24;
@@ -2175,9 +2175,9 @@ function drawSpot(){
   const x=best.x*u,y=best.y*u,g=ctx.createRadialGradient(x,y,u*.5,x,y,Math.max(W,H)*.85);
   g.addColorStop(0,`rgba(8,4,22,${ba*.3})`);g.addColorStop(1,`rgba(8,4,22,${ba})`);
   ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
-  if(best.T>=4){ctx.fillStyle=best.T>=7?`rgba(20,60,170,${ba*.28})`:`rgba(70,20,130,${ba*.25})`;ctx.fillRect(-20,-20,W+40,H+40);
+  if(best.T>=4){ctx.fillStyle=best.T>=6?`rgba(20,60,170,${ba*.28})`:`rgba(70,20,130,${ba*.25})`;ctx.fillRect(-20,-20,W+40,H+40);
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.rotate(now*.12);
-    for(let k=0;k<7;k++){ctx.rotate(.898);const g2=ctx.createLinearGradient(0,0,0,-H);g2.addColorStop(0,`rgba(${best.T>=7?'120,170,255':rgbH(now*120+k*50)},${.09*ba})`);g2.addColorStop(1,'rgba(0,0,0,0)');
+    for(let k=0;k<7;k++){ctx.rotate(.898);const g2=ctx.createLinearGradient(0,0,0,-H);g2.addColorStop(0,`rgba(${best.T>=6?'120,170,255':rgbH(now*120+k*50)},${.09*ba})`);g2.addColorStop(1,'rgba(0,0,0,0)');
       ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-u*(.8+hash(k,1)*1.2),-H);ctx.lineTo(u*(.4+hash(k,2)*1.4),-H);ctx.fill();}
     ctx.restore();}
   const v=best.u; if(!v) return;
@@ -2188,7 +2188,7 @@ function drawUnit(v,battle,ext={}){
   const st=!v.dead&&v.stunT>0, SZ=(ext.size||C.UNIT_SIZE)*u;
   if(v.star>=4&&!v.dead) tierAura(v.star,(ext.x??v.x)*u,(ext.y??v.y)*u+SZ*.42,SZ);
   const r=drawChar(v,v.type,ext.size||C.UNIT_SIZE,Object.assign({ring:ringOf(v.star),status:st&&v.frozen?'rgba(150,215,255,.95)':null},ext)); if(!r) return;
-  if(v.star>=7&&!v.dead) tierArcs(r,SZ);
+  if(v.star>=6&&!v.dead) tierArcs(r,SZ);
   if(v.dead||ext.nostar) return;
   if(st) for(let k=0;k<3;k++){const a=now*6+k*2.09;text(v.frozen?'❄':'★',r.px+Math.cos(a)*u*.24,r.top-u*.08+Math.sin(a)*u*.07,u*.16,v.frozen?'#d8f3ff':'#ffe066',null);}
   drawStars(v.star,r.px,r.foot+u*.1,u*.18);
@@ -2473,7 +2473,7 @@ function drawFx(top){
           ctx.globalAlpha=fade;text('✦',sx,sy,u*(.12+.06*hash(k,1)),k%3?'#ffffff':'#ff9fd6',null);}
         ctx.globalAlpha=1;break;}
       case 'merge2':{   // 合体：段階ごとに派手になる（金 → 虹 → 稲妻）
-        const T=f.tier, rb=T>=4&&T<7, lt=T>=7, big=lt?1.9:rb?1.45:T===3?1.15:1;
+        const T=f.tier, rb=T>=4&&T<6, lt=T>=6, big=lt?1.9:rb?1.45:T===3?1.15:1;
         const col=i=>rb?`hsla(${(now*260+i*36)%360},95%,62%,`:lt?'rgba(150,225,255,':'rgba(255,215,90,';
         const fade=1-Math.max(0,(p-.55)/.45), e1=easeOut(Math.min(1,p*1.7));
         ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.rotate(now*1.6);
@@ -2521,7 +2521,7 @@ function drawFx(top){
           ctx.restore();}}
         break;}
       case 'mrg3':{
-        const t=f.t,T=f.T,rb=T>=4&&T<7,lt=T>=7,big=lt?1.7:rb?1.4:T===3?1.12:1,D=.24,L=f.life;
+        const t=f.t,T=f.T,rb=T>=4&&T<6,lt=T>=6,big=lt?1.7:rb?1.4:T===3?1.12:1,D=.24,L=f.life;
         const C1=lt?'110,190,255':rb?rgbH(now*180):'255,200,80';
         if(t<D){const q=t/D;magicCircle2(x,y,u*1.1*big*(1-q*.7),t*7,C1,q,.62);
           ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,u*.6*q*big,C1,q);bloom(x,y,u*.3*q*big,'255,255,255',q);ctx.restore();}
@@ -2864,7 +2864,7 @@ cv.addEventListener('pointerup',ev=>{
   if(res.msg) setMsg(res.msg);
   if(res.merge){const t=res.unit;let x=t.x,y=t.y;const bi=G.bench.indexOf(t);if(bi>=0){const [bx,by,bw,bh]=benchRect(bi);x=(bx+bw/2)/u;y=(by+bh/2)/u;}
     const T=t.star; fxMerge(x,y,T,t,bi); t.hit=.5;
-    if(T>=7){play('merge3');G.shake=.5;}
+    if(T>=6){play('merge3');G.shake=.5;}
     else if(T>=4) play('merge2');
     else play('merge');}
   else if(res.sell) play('sell');
