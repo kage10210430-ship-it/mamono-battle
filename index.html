@@ -2890,8 +2890,8 @@ $('bSlot').onclick=()=>{
   const r=buySlot(); if(r.msg) setMsg(r.msg);
   if(r.ok){play('coin');saveRun();} else play('deny');
 };
-/* 自動合体：同じキャラ・同じ★の組がなくなるまで合体をくり返す（フィールドのキャラを残し、ベンチのキャラを重ねる） */
-function mergeItems(){const a=[];for(const u of G.units)a.push({u,f:{k:'f',u}});G.bench.forEach((u,i)=>{if(u)a.push({u,f:{k:'b',i}});});return a;}
+/* 自動合体：手持ち（ベンチ）の中だけで、同じキャラ・同じ★の組がなくなるまで合体をくり返す。フィールドのキャラとの合体はプレイヤーが行う */
+function mergeItems(){const a=[];G.bench.forEach((u,i)=>{if(u)a.push({u,f:{k:'b',i}});});return a;}
 function hasMergePair(){const a=mergeItems();for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(canMerge(a[i].u,a[j].u))return true;return false;}
 function autoMergeAll(){
   if(!G||G.phase!=='prep'||G.intro) return 0;
@@ -2903,7 +2903,7 @@ function autoMergeAll(){
     if(!pair) break;
     const [s,t]=pair; removeFrom(s.f); mergeInto(t.u); res.delete(s.u); res.add(t.u); n++;
   }
-  if(!n){setMsg('合体できるキャラがいない');play('deny');return 0;}
+  if(!n){setMsg('手持ちに合体できるキャラがいない');play('deny');return 0;}
   let top=0;
   for(const t of res){let x=t.x,y=t.y;const bi=G.bench.indexOf(t);if(bi>=0){const [bx,by,bw,bh]=benchRect(bi);x=(bx+bw/2)/u;y=(by+bh/2)/u;}
     fxMerge(x,y,t.star,t,bi);t.hit=.5;top=Math.max(top,t.star);}
@@ -2942,7 +2942,7 @@ function syncUI(){
   bl.disabled=!prep||maxed; bl.classList.toggle('dim',prep&&!maxed&&G.money<slotCost());
   T(bl.lastElementChild,maxed?'最大':`${slotCost()}コア`);
   bgd.classList.toggle('auto',prep);
-  if(prep){const am=hasMergePair();bgd.disabled=!am;bgd.classList.toggle('dim',!am);T(bgd.querySelector('b'),'自動合体');T(bgd.querySelector('small'),am?'まとめて合体':'合体できない');bgd.querySelector('i').style.width='0%';}
+  if(prep){const am=hasMergePair();bgd.disabled=!am;bgd.classList.toggle('dim',!am);T(bgd.querySelector('b'),'自動合体');T(bgd.querySelector('small'),am?'手持ちを合体':'合体できない');bgd.querySelector('i').style.width='0%';}
   else{bgd.classList.remove('dim');T(bgd.querySelector('b'),'神の力');bgd.disabled=!battle||G.godUsed;
   T(bgd.querySelector('small'),G.godUsed?'使用ずみ':battle?'1回だけ！':'バトル中に1回');
   bgd.querySelector('i').style.width=(battle&&!G.godUsed?100:0)+'%';}
