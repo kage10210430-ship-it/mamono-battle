@@ -1441,7 +1441,7 @@ $('hZukan').onclick=()=>{play('tap');show('zukan');};
 document.addEventListener('visibilitychange',()=>{try{if(!AU.ctx)return;if(document.hidden){if(AU.ctx.state==='running')AU.ctx.suspend();}else if(AU.ctx.state==='suspended')AU.ctx.resume();}catch(e){}});
 /* 隠しコマンド2：コイン表示を3秒以内に7回タップ */
 {let taps=[];$('hCoin').addEventListener('click',()=>{const t=performance.now();taps=taps.filter(x=>t-x<3000);taps.push(t);
-  if(taps.length>=7){taps=[];play('tap');modal(`<h3>全キャラをLv10にする？</h3><p>すべての仲間（ガチャ限定キャラもふくむ）を手に入れてLv10にし、モンスター図鑑もすべて出す。コイン・編成・クリアしたステージはそのまま。</p><div class="mbtns"><button class="btn sub" data-m="close">やめる</button><button class="btn" data-m="maxall">Lv10にする</button></div>`);}});}
+  if(taps.length>=7){taps=[];play('tap');modal(`<h3>ぜんぶ解放する？</h3><p>すべての仲間（ガチャ限定キャラもふくむ）を手に入れてLv10にし、モンスター図鑑もすべて出す。ステージも裏ステージまで全部えらべるようになる（STAGE 1〜8はクリアずみになる）。コインと編成はそのまま。</p><div class="mbtns"><button class="btn sub" data-m="close">やめる</button><button class="btn" data-m="maxall">解放する</button></div>`);}});}
 $('hBattle').onclick=()=>{
   play('tap');
   if(P.run){restoreRun(P.run);enterBattle();return;}
@@ -1624,7 +1624,7 @@ $('modal').addEventListener('click',ev=>{
     const cl=P.run?P.run.cleared|0:0; P.coins+=runCoins(cl,false,P.run&&P.run.stage||1);
     P.run=null; saveProfile(); closeModal(); selStage=clamp(Math.min(P.sel||1,P.sclear+1),1,C.STAGES.length); show('stage');
   }else if(a==='home'){closeModal();show('home');}
-  else if(a==='maxall'){for(const t of MIDS){const o=P.owned[t];P.owned[t]={lv:C.MAX_LV,n:Math.max(1,o?o.n|0:1),pc:0};}for(const k of EIDS)P.seen[k]=1;saveProfile();closeModal();refreshScreen();play('tap');modal(`<h3>全キャラLv10にしました</h3><p style="text-align:center">仲間が全員そろってLv10に。図鑑もすべて見られるようになった。</p><div class="mbtns"><button class="btn" data-m="close">OK</button></div>`);}
+  else if(a==='maxall'){for(const t of MIDS){const o=P.owned[t];P.owned[t]={lv:C.MAX_LV,n:Math.max(1,o?o.n|0:1),pc:0};}for(const k of EIDS)P.seen[k]=1;P.sclear=Math.max(P.sclear|0,C.STAGES.filter(x=>!x.ura).length);saveProfile();closeModal();refreshScreen();play('tap');modal(`<h3>ぜんぶ解放しました</h3><p style="text-align:center">仲間が全員そろってLv10に。図鑑もすべて見られて、裏ステージまで全部えらべるようになった。</p><div class="mbtns"><button class="btn" data-m="close">OK</button></div>`);}
   else if(a==='reset'){const bgm=P.bgm,se=P.se;P=newProfile();P.bgm=bgm;P.se=se;G=null;saveProfile();closeModal();show('home');modal(`<h3>最初からにしました</h3><p style="text-align:center">はじめた時の状態にもどった。</p><div class="mbtns"><button class="btn" data-m="close">OK</button></div>`);}
   else if(a==='next'){closeModal();selStage=clamp(P.sel,1,C.STAGES.length);show('stage');}
   else if(a==='again'){closeModal();if(P.deck.length<C.DECK_SIZE){show('deck');return;}newGame(P.deck,G.stage);P.run=serializeRun();saveProfile();enterBattle();}
