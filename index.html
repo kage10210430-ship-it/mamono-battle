@@ -295,7 +295,7 @@ img{object-fit:contain}
 #ctrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:#fff}
 #ctrl .btn{min-height:56px;padding:4px 2px;border-radius:10px;position:relative;overflow:hidden}
 #ctrl b{font-size:15px;line-height:1.1}
-#bSum{background:var(--pink)}#bSlot{background:var(--blue)}#bGod{background:var(--yellow);color:var(--ink);text-shadow:none}#bGo{background:var(--green)}
+#bSum{background:var(--pink)}#bSlot{background:var(--blue)}#bGod{background:var(--yellow);color:var(--ink);text-shadow:none}#bGod.auto{background:var(--purple);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}#bGo{background:var(--green)}
 #ctrl .dim{opacity:.6}
 #bGod i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#fff}
 </style>
@@ -470,7 +470,7 @@ const CONFIG = {
     { name:'いかずちの山', boss:'raiju', hp:2.00, atk:1.06, cnt:0.95, roster:{shroom:'donguri',bat:'itachi',cactus:'kumo',golem:'oni',bulb:'bulb'}, mix:{bat:1.25,cactus:1.25}, tint:'#a7a0d6', mode:'multiply' },
     { name:'やみの墓所', boss:'lich', hp:2.70, atk:1.07, cnt:0.93, roster:{shroom:'honehei',bat:'hitodama',cactus:'cactus',golem:'kirikabu',bulb:'yurei'}, mix:{bulb:2.0,golem:1.2}, tint:'#7e6fa3', mode:'multiply' },
     { name:'魔竜の城', boss:'dking', hp:1.80, atk:1.08, cnt:0.82, roster:{shroom:'honehei',bat:'itachi',cactus:'chibidora',golem:'yamikishi',bulb:'yurei'}, mix:{golem:1.2,cactus:1.15,bulb:1.5}, tint:'#c7848a', mode:'multiply' },
-    { name:'ねこのみやこ', ura:true, boss:'nekomaster', hp:4.62, atk:1.65, cnt:1.25, midHp:0.37, midAtk:0.5, bgm:'nekomaster', tint:'#8a74d6', mode:'multiply',
+    { name:'ねこのみやこ', ura:true, boss:'nekomaster', hp:6.006, atk:1.98, cnt:1.25, midHp:0.37, midAtk:0.5, bgm:'nekomaster', tint:'#8a74d6', mode:'multiply',
       waves:[{'donguri': 2, 'fukuro': 1}, {'kaeru': 3, 'tobiuo': 1, 'teppou': 1}, {'hinoko': 4, 'usagi': 2, 'yadokari': 1, 'magma': 1}, {'honehei': 4, 'itachi': 3, 'kumo': 2, 'bulb': 1}, {'shroom': 5, 'hitodama': 3, 'chibidora': 2, 'yukidaruma': 2, 'yurei': 1}, {'donguri': 5, 'kaeru': 4, 'bat': 3, 'cactus': 2, 'kirikabu': 1, 'kurage': 1}, {'hinoko': 6, 'itachi': 5, 'yadokari': 3, 'magma': 3, 'yurei': 2}, {'mid': ['slimeking', 'treant', 'kraken', 'ifrit']}, {'honehei': 7, 'usagi': 5, 'tsurara': 4, 'yukidaruma': 4, 'bulb': 2}, {'kaeru': 8, 'tobiuo': 6, 'teppou': 4, 'oni': 4, 'kurage': 3}, {'hinoko': 9, 'hitodama': 7, 'kumo': 5, 'magma': 4, 'yurei': 3}, {'honehei': 10, 'itachi': 8, 'chibidora': 5, 'yamikishi': 5, 'yurei': 3}, {'mid': ['fenrir', 'raiju', 'lich', 'dking']}, {'donguri': 10, 'hitodama': 8, 'chibidora': 6, 'yamikishi': 6, 'oni': 3, 'yurei': 3}, {'boss': 1}] },   // 裏ステージ：WAVE 15。8と13は歴代ボスが中ボスで出る
   ],
 };
@@ -2888,7 +2888,27 @@ $('bSlot').onclick=()=>{
   const r=buySlot(); if(r.msg) setMsg(r.msg);
   if(r.ok){play('coin');saveRun();} else play('deny');
 };
-$('bGod').onclick=()=>{if(useGod().ok) setMsg('神の力！ 天の雷が敵をつらぬいた（このゲームではもう使えない）');};
+/* 自動合体：同じキャラ・同じ★の組がなくなるまで合体をくり返す（フィールドのキャラを残し、ベンチのキャラを重ねる） */
+function mergeItems(){const a=[];for(const u of G.units)a.push({u,f:{k:'f',u}});G.bench.forEach((u,i)=>{if(u)a.push({u,f:{k:'b',i}});});return a;}
+function hasMergePair(){const a=mergeItems();for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(canMerge(a[i].u,a[j].u))return true;return false;}
+function autoMergeAll(){
+  if(!G||G.phase!=='prep'||G.intro) return 0;
+  const res=new Set(); let n=0;
+  for(let g=0;g<300;g++){
+    const a=mergeItems().sort((p,q)=>p.u.star-q.u.star); let pair=null;
+    for(let i=0;i<a.length&&!pair;i++)for(let j=i+1;j<a.length&&!pair;j++){if(!canMerge(a[i].u,a[j].u))continue;
+      let t=a[i],s=a[j]; if(s.f.k==='f'&&t.f.k!=='f'){t=a[j];s=a[i];} pair=[s,t];}
+    if(!pair) break;
+    const [s,t]=pair; removeFrom(s.f); mergeInto(t.u); res.delete(s.u); res.add(t.u); n++;
+  }
+  if(!n){setMsg('合体できるキャラがいない');play('deny');return 0;}
+  let top=0;
+  for(const t of res){let x=t.x,y=t.y;const bi=G.bench.indexOf(t);if(bi>=0){const [bx,by,bw,bh]=benchRect(bi);x=(bx+bw/2)/u;y=(by+bh/2)/u;}
+    fxMerge(x,y,t.star,t,bi);t.hit=.5;top=Math.max(top,t.star);}
+  if(top>=6){play('merge3');G.shake=.5;}else if(top>=4)play('merge2');else play('merge');
+  setMsg(`まとめて合体！ ${n}回合体した`); saveRun(); return n;
+}
+$('bGod').onclick=()=>{if(G&&G.phase==='prep'){autoMergeAll();return;}if(useGod().ok) setMsg('神の力！ 天の雷が敵をつらぬいた（このゲームではもう使えない）');};
 $('bGo').onclick=()=>{
   if(G.intro) return;
   if(G.phase==='prep'){
@@ -2919,9 +2939,11 @@ function syncUI(){
   const maxed=G.slots>=C.MAX_SLOTS;
   bl.disabled=!prep||maxed; bl.classList.toggle('dim',prep&&!maxed&&G.money<slotCost());
   T(bl.lastElementChild,maxed?'最大':`${slotCost()}コア`);
-  bgd.disabled=!battle||G.godUsed;
+  bgd.classList.toggle('auto',prep);
+  if(prep){const am=hasMergePair();bgd.disabled=!am;bgd.classList.toggle('dim',!am);T(bgd.querySelector('b'),'自動合体');T(bgd.querySelector('small'),am?'まとめて合体':'合体できない');bgd.querySelector('i').style.width='0%';}
+  else{bgd.classList.remove('dim');T(bgd.querySelector('b'),'神の力');bgd.disabled=!battle||G.godUsed;
   T(bgd.querySelector('small'),G.godUsed?'使用ずみ':battle?'1回だけ！':'バトル中に1回');
-  bgd.querySelector('i').style.width=(battle&&!G.godUsed?100:0)+'%';
+  bgd.querySelector('i').style.width=(battle&&!G.godUsed?100:0)+'%';}
   bo.disabled=!(prep||battle);
   T(bo.firstElementChild,battle?`速さ ×${speed}`:'開始');
   T(bo.lastElementChild,battle?'タップで切替':`WAVE ${G.wave}`);
