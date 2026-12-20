@@ -277,7 +277,12 @@ img{object-fit:contain}
 #sBattle{background:linear-gradient(#a8e4ff,#e8f8ff)}
 #hud{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:4px 8px;padding:7px 10px;background:#fff;border-bottom:3px solid var(--ink)}
 #wave{font-size:15px;justify-self:center}
-#money{font-size:18px;color:var(--gold)}
+#money{display:inline-flex;align-items:center;gap:3px;padding:3px 12px 3px 9px;background:linear-gradient(#ffe066,#ffab1f);border:3px solid var(--ink);border-radius:99px;box-shadow:0 3px 0 var(--ink);color:#fff;line-height:1;white-space:nowrap}
+#money b{font-size:25px;font-weight:400;letter-spacing:.02em;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink)}
+#money small{font-size:13px;color:var(--ink);margin-top:5px}
+#money .gem{flex:none;width:13px;height:13px;margin:0 5px 0 2px;transform:rotate(45deg);background:linear-gradient(135deg,#f2fdff,#6ad8ff 50%,#1b8fdc);border:2px solid var(--ink);border-radius:3px}
+#money.bump{animation:mbump .35s ease-out}
+@keyframes mbump{0%{transform:scale(1)}35%{transform:scale(1.2)}100%{transform:scale(1)}}
 .hrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:13px}
 .meter{display:flex;align-items:center;gap:6px}
 .meter span{white-space:nowrap}
@@ -299,7 +304,7 @@ img{object-fit:contain}
   <button class="back" id="bBack">もどる</button>
   <div id="wave">ST1・WAVE 1/8</div>
   <span></span>
-  <div id="money">9コア</div>
+  <div id="money"><i class="gem"></i><b>9</b><small>コア</small></div>
   <div class="hrow">
    <div class="meter"><span id="allyTxt">なかま 0</span><div class="mbar"><i id="allyBar"></i></div></div>
    <div class="meter"><span id="foeTxt">敵 のこり 0</span><div class="mbar"><i id="foeBar"></i></div></div>
@@ -2900,7 +2905,7 @@ const T=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
 function syncUI(){
   const prep=G.phase==='prep', battle=G.phase==='battle';
   T($('wave'),`${stageDef().ura?'裏':'ST'+G.stage}・WAVE ${G.wave}/${NW()}`);
-  T($('money'),G.money+'コア '+'◆'.repeat(G.shard)+'◇'.repeat(C.SHARDS_PER_CORE-G.shard));
+  {const me=$('money'),mv=String(G.money);if(me.dataset.v!==mv){const up=me.dataset.v!=null&&+me.dataset.v<G.money;me.dataset.v=mv;me.querySelector('b').textContent=mv;if(up){me.classList.remove('bump');void me.offsetWidth;me.classList.add('bump');}}}
   const a=alive().length, n=G.units.length;
   T($('allyTxt'),`なかま ${a}/${n}`); $('allyBar').style.width=(n?a/n*100:0)+'%';
   const total=waveTotal(G.wave), left=battle?G.queue.length+G.enemies.length:total;
