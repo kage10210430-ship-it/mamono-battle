@@ -341,7 +341,8 @@ const CONFIG = {
   WAVE_REWARD_BASE: 5,   // WAVEクリアでもらえるコア = BASE + STEP × WAVE数（6,7,8…コア）
   WAVE_REWARD_STEP: 1,
   SHARDS_PER_CORE: 3,    // 敵を倒すとコアのかけら（ゴロイワは2個）。これだけ集まると1コアになる
-  STAR_MUL: [1, 1.5, 2.25, 3.6, 6, 12],   // ★1・★2・★3・虹★1・虹★2・稲妻の星 の HP・攻撃・回復の倍率（★3以上は特別な効果も）
+  STAR_MUL: [1, 1.5, 2.25, 3.6, 6, 14],   // ★1・★2・★3・虹★1・虹★2・稲妻の星 の 攻撃・回復の倍率（★3以上は特別な効果も）
+  STAR_HP_MUL: [1, 1.5, 2.25, 3.6, 6, 16],   // 同じく HP の倍率（稲妻の星だけ攻撃と別）
   GOD: { DAMAGE: 120 },               // 神の力：敵全体へのダメージ。1ゲーム（ステージ1回の挑戦）につき1回だけ使える
   UNIT_SIZE: 0.95, BOSS_SIZE: 2.2, MID_SIZE: 1.55, MID_PCT: 0.4,   // 中ボスの大きさ・割合ダメージの倍率    // キャラの見た目の大きさ（全員共通、ボスだけ大きい）
   RADIUS: 0.38, BOSS_RADIUS: 0.78,    // ぶつかり判定の半径
@@ -553,7 +554,7 @@ const tauntOf=v=>(M[v.type].taunt||0)*(s3(v)?1.5:1);
 function roleCount(list){const s=new Set();for(const v of list)if(!v.dead)s.add(M[v.type].cls);return s.size;}
 const roleBonus=n=>C.ROLE_BONUS[Math.min(n,C.ROLE_BONUS.length-1)];
 const umul=v=>C.STAR_MUL[v.star-1]*pmul(v.type);
-const maxHp=v=>M[v.type].hp*umul(v);
+const maxHp=v=>M[v.type].hp*C.STAR_HP_MUL[v.star-1]*pmul(v.type);
 const rad=o=>o.boss?(o.mid?C.BOSS_RADIUS*.75:C.BOSS_RADIUS):C.RADIUS;
 const alive=()=>G.units.filter(v=>!v.dead);
 const slotCost=()=>C.SLOT_COST_BASE+C.SLOT_COST_STEP*(G.slots-C.START_SLOTS);
