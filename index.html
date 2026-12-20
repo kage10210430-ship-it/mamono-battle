@@ -543,6 +543,7 @@ const lvOf=t=>(P&&P.owned[t]&&P.owned[t].lv)||1;
 const pmul=t=>1+C.LV_BONUS*(lvOf(t)-1);
 const needOf=lv=>C.LV_NEED[clamp(lv,1,C.LV_NEED.length)-1];
 const lvFrac=o=>o.lv>=C.MAX_LV?'':`<span class="pips">${o.pc||0}/${needOf(o.lv)}</span>`;
+const lvTxt=lv=>lv>=C.MAX_LV?'MAX':'Lv'+lv;   // Lv10は「MAX」と表示
 const lvPips=o=>o.lv>=C.MAX_LV?'':'<span class="pips">'+'●'.repeat(o.pc||0)+'○'.repeat(needOf(o.lv)-(o.pc||0))+'</span>';
 const s3=v=>v.star>=3;
 const starName=n=>n<=3?'★'+n:n<=5?'虹★'+(n-3):'稲妻の星';
@@ -1517,7 +1518,7 @@ async function doGacha(n){
   g.insertAdjacentHTML('beforeend','<div class="flashw"></div>');
   play(top==='new'?'gsr':'greveal');
   await wait(180);
-  const card=(r,i)=>`<div class="rcard${r.isNew?' NEW':''}" style="animation-delay:${i*.12}s">${r.isNew?'<span class="nw">NEW!</span>':''}${sprImg(r.type)}<div>${clsHtml(r.type)}</div><h3>${M[r.type].name}</h3>${n===1?`<div>${sideHtml(r.type)}</div><p style="margin:4px 0 0;font-size:12px;color:var(--sub)">${CL[M[r.type].cls].tip}</p><p style="margin:6px 0 0;font-size:13px">${r.isNew?'仲間になった！':r.coins?`Lv最大！ ${r.coins}コインに変換`:r.lvA>r.lvB?`Lv ${r.lvB} → ${r.lvA} にアップ！`:`Lv${r.lvA} ${lvPips({lv:r.lvA,pc:r.pc})}<br><span style="font-size:11px;color:var(--sub)">あと${needOf(r.lvA)-r.pc}体でLv${r.lvA+1}</span>`}</p>`:`<div style="font-size:11px">${r.isNew?'NEW':r.coins?'+'+r.coins:r.lvA>r.lvB?'Lv'+r.lvA+'↑':'Lv'+r.lvA+' '+r.pc+'/'+needOf(r.lvA)}</div>`}</div>`;
+  const card=(r,i)=>`<div class="rcard${r.isNew?' NEW':''}" style="animation-delay:${i*.12}s">${r.isNew?'<span class="nw">NEW!</span>':''}${sprImg(r.type)}<div>${clsHtml(r.type)}</div><h3>${M[r.type].name}</h3>${n===1?`<div>${sideHtml(r.type)}</div><p style="margin:4px 0 0;font-size:12px;color:var(--sub)">${CL[M[r.type].cls].tip}</p><p style="margin:6px 0 0;font-size:13px">${r.isNew?'仲間になった！':r.coins?`MAX！ ${r.coins}コインに変換`:r.lvA>r.lvB?`Lv ${r.lvB} → ${r.lvA>=C.MAX_LV?'MAX':r.lvA} にアップ！`:`Lv${r.lvA} ${lvPips({lv:r.lvA,pc:r.pc})}<br><span style="font-size:11px;color:var(--sub)">あと${needOf(r.lvA)-r.pc}体で${lvTxt(r.lvA+1)}</span>`}</p>`:`<div style="font-size:11px">${r.isNew?'NEW':r.coins?'+'+r.coins:r.lvA>r.lvB?lvTxt(r.lvA)+'↑':'Lv'+r.lvA+' '+r.pc+'/'+needOf(r.lvA)}</div>`}</div>`;
   g.innerHTML=(n===1?card(res[0],0):`<div class="rgrid">${res.map(card).join('')}</div>`)+`<button class="btn ok" id="gOk"><b>OK</b></button>`;
   if(n>1) res.forEach((r,i)=>setTimeout(()=>play(r.isNew?'gsr':'coin'),i*120));
   $('gOk').onclick=()=>{play('tap');g.classList.remove('on');g.innerHTML='';gBusy=false;refreshScreen();};
@@ -1533,7 +1534,7 @@ function deckRoleLine(){
 }
 function monInfo(t){
   const m=M[t], o=P.owned[t];
-  return `<h4>${m.name} ${clsHtml(t)} ${sideHtml(t)} ${o?`<span style="font-size:12px">Lv${o.lv}</span>`:''}</h4>${m.desc}<br><b style="font-weight:400;color:${CL[m.cls].color}">とくい：${m.skill}</b><br><span style="color:var(--sub)">★3になると：${CL[m.cls].star3}</span>${deckRoleLine()}`;
+  return `<h4>${m.name} ${clsHtml(t)} ${sideHtml(t)} ${o?`<span style="font-size:12px">${lvTxt(o.lv)}</span>`:''}</h4>${m.desc}<br><b style="font-weight:400;color:${CL[m.cls].color}">とくい：${m.skill}</b><br><span style="color:var(--sub)">★3になると：${CL[m.cls].star3}</span>${deckRoleLine()}`;
 }
 function renderDeck(){
   $('dSlots').innerHTML=Array.from({length:C.DECK_SIZE},(_,i)=>{
@@ -1542,7 +1543,7 @@ function renderDeck(){
             :`<button class="slot${selSlot===i?' sel':''}" data-slot="${i}">あき</button>`;
   }).join('');
   const ids=MIDS.filter(t=>P.owned[t]);
-  $('dList').innerHTML=ids.map(t=>`<button class="mc${P.deck.includes(t)?' in':''}" data-mon="${t}" style="--cc:${CL[M[t].cls].color}"><span class="lv">Lv${P.owned[t].lv}${lvFrac(P.owned[t])}</span>${sprImg(t)}<b>${M[t].name}</b><span>${clsHtml(t)}</span></button>`).join('');
+  $('dList').innerHTML=ids.map(t=>`<button class="mc${P.deck.includes(t)?' in':''}" data-mon="${t}" style="--cc:${CL[M[t].cls].color}"><span class="lv">${lvTxt(P.owned[t].lv)}${lvFrac(P.owned[t])}</span>${sprImg(t)}<b>${M[t].name}</b><span>${clsHtml(t)}</span></button>`).join('');
   $('dRole').innerHTML=deckRoleLine();
 }
 $('dSlots').addEventListener('click',ev=>{
@@ -1583,7 +1584,7 @@ function zHtml(kind,id){
     const t=id, m=M[t], o=P.owned[t];
     if(!o) return `${sprImg(t,'big" style="filter:brightness(0) opacity(.3)')}<h3>？？？</h3><p style="text-align:center">${m.secret?`ひみつのキャラ。ガチャで出会えるかも…？`:'まだ仲間になっていない。ガチャで見つけよう！'}</p><p style="text-align:center">${m.secret?'<span class="tag" style="background:#b9a9cf">？？？</span>':clsHtml(t)}</p>`;
     const k=pmul(t), bar=(l,v,c)=>`<div>${l}<i style="--w:${Math.round(v*100)}%;--c:${c}"></i></div>`;
-    return `${sprImg(t,'big')}<h3>${m.name}</h3><div>${clsHtml(t)} ${sideHtml(t)} <span style="font-size:13px">Lv${o.lv}${lvPips(o)}${o.lv<C.MAX_LV?`（あと${needOf(o.lv)-(o.pc||0)}体でLv${o.lv+1}）`:'（最大）'}</span></div>
+    return `${sprImg(t,'big')}<h3>${m.name}</h3><div>${clsHtml(t)} ${sideHtml(t)} <span style="font-size:13px">${lvTxt(o.lv)}${lvPips(o)}${o.lv<C.MAX_LV?`（あと${needOf(o.lv)-(o.pc||0)}体で${lvTxt(o.lv+1)}）`:''}</span></div>
       <p>${m.desc}</p><p style="color:var(--sub);font-size:13px">${CL[m.cls].name}：${CL[m.cls].tip}</p>
       <div class="stats">${bar('HP',m.hp/MAXS.hp,'#4cc95f')}${bar('攻撃',m.atk/m.rate/MAXS.dps,'#ff6b6b')}${bar('速さ',m.spd/MAXS.spd,'#3fa9f5')}${bar('射程',m.range/MAXS.range,'#ffb020')}</div>
       <div class="skill">とくい：${m.skill}<br>★3になると：${CL[m.cls].star3}<br><span style="color:var(--sub)">いまの強さ：HP ${Math.round(m.hp*k)}・${m.kind==='heal'?'回復 '+Math.round(m.heal*k):'攻撃 '+Math.round(m.atk*k)}（★1のとき）</span></div>`;
