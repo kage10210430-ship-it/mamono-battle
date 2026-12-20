@@ -313,7 +313,7 @@ img{object-fit:contain}
   <p class="clead">紋章を1つだけ刻印できる。刻印した紋章の力は、パーティー全員にかかる。</p>
   <div id="cSlot"></div>
   <button class="btn cdraw" id="cDraw"><b>刻印する</b><small>1000コイン</small></button>
-  <div class="crange">出る紋章（4種類とも同じ確率・0.2%きざみ）<br><b>体力</b> +1.0〜3.0%　<b>攻撃力</b> +1.0〜3.0%<br><b>素早さ</b> +16.0〜20.0%　<b>攻撃速度</b> +3.0〜7.0%<br>新しい紋章が出たら、入れかえるか、いまのままにするかを選べる。</div>
+  <div class="crange">出る紋章（4種類とも同じ確率・どれも11段階）<br><b>体力</b> +1.5〜4.5%　<b>攻撃力</b> +1.0〜3.0%<br><b>素早さ</b> +15〜45%　<b>攻撃速度</b> +1.0〜2.0%<br>上がり幅はちがっても、どの紋章も強さはほぼ同じ。<br>新しい紋章が出たら、入れかえるか、いまのままにするかを選べる。</div>
  </div>
 </section>
 <div class="cfx" id="cfx"></div>
@@ -461,8 +461,10 @@ const CONFIG = {
   SHARDS_PER_CORE: 3,    // 敵を倒すとコアのかけら（ゴロイワは2個）。これだけ集まると1コアになる
   STAR_MUL: [1, 1.5, 2.25, 3.6, 6, 14],   // ★1・★2・★3・虹★1・虹★2・稲妻の星 の 攻撃・回復の倍率（★3以上は特別な効果も）
   STAR_HP_MUL: [1, 1.5, 2.25, 3.6, 6, 16],   // 同じく HP の倍率（稲妻の星だけ攻撃と別）
-  CREST: { COST:1000, UNLOCK:5, STEP:0.2,     // 刻印：1回のコイン・解放されるステージ・数値のきざみ
-    TYPES:{ hp:{name:'体力',short:'体力',min:1,max:3}, atk:{name:'攻撃力',short:'攻撃',min:1,max:3}, spd:{name:'素早さ',short:'素早さ',min:16,max:20}, as:{name:'攻撃速度',short:'攻速',min:3,max:7} } },
+  CREST: { COST:1000, UNLOCK:5,     // 刻印：1回のコイン・解放されるステージ
+    // 紋章の上がり幅（どれも11段階。実際の強さがそろうよう、シミュレーションで決めた幅）
+    TYPES:{ hp:{name:'体力',short:'体力',min:1.5,max:4.5,step:0.3}, atk:{name:'攻撃力',short:'攻撃',min:1,max:3,step:0.2}, spd:{name:'素早さ',short:'素早さ',min:15,max:45,step:3}, as:{name:'攻撃速度',short:'攻速',min:1,max:2,step:0.1} },
+    OLD:{ hp:[1,3], atk:[1,3], spd:[16,20], as:[3,7] } },   // 前の幅（前に引いた紋章を同じ良さのまま新しい幅に直すため）
   GOD: { DAMAGE: 120 },               // 神の力：敵全体へのダメージ。1ゲーム（ステージ1回の挑戦）につき1回だけ使える
   UNIT_SIZE: 0.95, BOSS_SIZE: 2.2, MID_SIZE: 1.55, MID_PCT: 0.4,   // 中ボスの大きさ・割合ダメージの倍率    // キャラの見た目の大きさ（全員共通、ボスだけ大きい）
   RADIUS: 0.38, BOSS_RADIUS: 0.78,    // ぶつかり判定の半径
@@ -676,6 +678,8 @@ const roleBonus=n=>C.ROLE_BONUS[Math.min(n,C.ROLE_BONUS.length-1)];
 const umul=v=>C.STAR_MUL[v.star-1]*pmul(v.type);
 const crestMul=k=>{const c=P&&P.crest;return c&&c.k===k?1+c.v/100:1;};   // 刻印した紋章の倍率（パーティー全員）
 function validCrest(c){const t=c&&C.CREST.TYPES[c.k];return !!(t&&typeof c.v==='number'&&c.v>=t.min-1e-6&&c.v<=t.max+1e-6);}
+function migCrest(c){const t=c&&C.CREST.TYPES[c.k],o=c&&C.CREST.OLD[c.k];if(!t||typeof c.v!=='number'||c.r===2||!o)return c;
+  const q=Math.max(0,Math.min(1,(c.v-o[0])/(o[1]-o[0]))),n=Math.round((t.max-t.min)/t.step);return {k:c.k,v:Math.round((t.min+t.step*Math.round(q*n))*100)/100,r:2};}
 const maxHp=v=>M[v.type].hp*C.STAR_HP_MUL[v.star-1]*pmul(v.type)*crestMul('hp');
 const rad=o=>o.boss?(o.mid?C.BOSS_RADIUS*.75:C.BOSS_RADIUS):C.RADIUS;
 const alive=()=>G.units.filter(v=>!v.dead);
@@ -1492,7 +1496,7 @@ function normalize(d){
   p.sel=clamp((d.sel|0)||p.sclear+1,1,C.STAGES.length);
   p.seen=d.seen&&typeof d.seen==='object'?d.seen:{};
   p.run=validRun(d.run)?d.run:null;
-  p.crest=validCrest(d.crest)?{k:d.crest.k,v:+d.crest.v}:null; p.crestPend=validCrest(d.crestPend)?{k:d.crestPend.k,v:+d.crestPend.v}:null;
+  {const c1=migCrest(d.crest),c2=migCrest(d.crestPend);p.crest=validCrest(c1)?{k:c1.k,v:+c1.v,r:2}:null; p.crestPend=validCrest(c2)?{k:c2.k,v:+c2.v,r:2}:null;}
   return p;
 }
 function saveProfile(){
@@ -1575,8 +1579,8 @@ const crestQ=c=>{const t=C.CREST.TYPES[c.k];return t.max>t.min?(c.v-t.min)/(t.ma
 const crestGrade=c=>{const q=crestQ(c);return q>=.999?'S':q>=.66?'A':q>=.33?'B':'C';};
 const crestFmt=v=>(Math.round(v*10)/10).toFixed(1);
 function rollCrest(){
-  const ks=Object.keys(C.CREST.TYPES), k=ks[rnd(ks.length)], t=C.CREST.TYPES[k], n=Math.round((t.max-t.min)/C.CREST.STEP);
-  return {k,v:Math.round((t.min+C.CREST.STEP*rnd(n+1))*10)/10};
+  const ks=Object.keys(C.CREST.TYPES), k=ks[rnd(ks.length)], t=C.CREST.TYPES[k], n=Math.round((t.max-t.min)/t.step);
+  return {k,v:Math.round((t.min+t.step*rnd(n+1))*100)/100,r:2};
 }
 function crestCard(c,tag){
   if(!c) return `<div class="cslot empty">まだ紋章が刻印されていない</div>`;
