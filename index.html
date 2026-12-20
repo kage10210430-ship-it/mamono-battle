@@ -1598,8 +1598,6 @@ function zStat(k,d){
   const si=C.STAGES.findIndex(x=>x.boss===k), st=C.STAGES[si];
   if(!st) return `HP ${f(d.hp)}・攻撃 ${f(d.atk)}${tail}・ボス`;
   let t=`${stgLabel(si+1)}のボス：HP ${f(d.hp*st.hp)}・攻撃 ${f(d.atk*st.atk)}${tail}`;
-  const ura=C.STAGES.find(x=>x.ura&&x.boss!==k&&(x.waves||[]).some(w=>w&&w.mid&&w.mid.includes(k)));
-  if(ura) t+=`<br>裏ステージの中ボス：HP ${f(d.hp*(ura.midHp||.5))}・攻撃 ${f(d.atk*(ura.midAtk||.85))}`;
   return t;
 }
 const ZV={kind:'m',i:0};
