@@ -2061,7 +2061,7 @@ function drawEmblem(n,x,y,R,t,al=1){
   bloom(x,y,R*.9,'255,255,255',(.3+.12*Math.sin(t*6))*al);ctx.restore();
   for(let k=0;k<4;k++){const ph=t*.85+k*.37,cyc=Math.floor(ph),f=ph-cyc,a=Math.pow(Math.sin(f*Math.PI),3)*al,vi=Math.floor(hash(cyc,k)*5)*2,[gx,gy]=V[vi];
     crossGlint(gx+(x-gx)*.12,gy+(y-gy)*.12,R*(.75+.55*hash(k,cyc)),lt?'160,220,255':rb?rgbH(t*200+k*90):sv?'210,225,255':'255,215,130',a);}
-  if(lt){zapStreak(x,y,R,t,17,1.5,R*.035);zapStreak(x,y,R,t,29,1.2,R*.03);zapStreak(x,y,R,t,43,1.7,R*.03);}
+  if(lt){ltCrackle(x,y,R,t,3.3,true);ltCrackle(x,y,R,t,7.7,true);}
   ctx.restore();
 }
 function emblemRow(n,x,y,R,t,al=1){
@@ -2119,8 +2119,45 @@ function zapStreak(x,y,R,t,key,len,thick){
   if(head<1){const hd=pts[pts.length-1];bloom(hd[0],hd[1],th*5,'210,240,255',.8*fade);}
   ctx.restore();
 }
+/* ===== 稲妻の星のほとばしり：ピリッ…ピリッ…ピリリッ………ピリッ…と、間をあけて不規則に走る青白いギザギザの稲妻 ===== */
+const LTK=new WeakMap();
+const ltk=v=>{let k=LTK.get(v);if(k==null){k=Math.random()*97;LTK.set(v,k);}return k;};
+function crackleAt(t,key){   // いま光っている稲妻：[{seed, f:光っている間の進み(0〜1), str}]
+  const P=7, tk=t+key*1.37, cyc=Math.floor(tk/P), lt=tk-cyc*P, out=[];
+  for(const c of [cyc-1,cyc]){
+    const base=(c-cyc)*P; let tt=hash(c,key+.5)*.6;
+    for(let i=0;i<30&&tt<P;i++){
+      const r=hash(c*31+i,key+2), n=r<.48?1:r<.78?2:3;            // ピリッ(1回)・ピリッピ(2回)・ピリリッ(3回つづけて)
+      let s=tt;
+      for(let k=0;k<n;k++){const d=.045+.045*hash(i+k*5,c+key), q=lt-(base+s);
+        if(q>=0&&q<d) out.push({seed:c*97+i*13+k*5+Math.floor(key*10),f:q/d,str:k===n-1?1:.75});
+        s+=d+.02+.035*hash(c+i,k+key);}
+      const g=hash(c*17+i,key+7);                                  // つぎまでの間：…(短い)・……(ふつう)・…………(長い)
+      tt=s+(g<.45?.28+.22*hash(i,c):g<.8?.55+.35*hash(i,c+1):1.05+.75*hash(i,c+2));
+    }
+  }
+  return out;
+}
+function ltBolt(pts,w,al){   // 明るい背景でも見えるよう、濃い青のふちをつけてから光らせる
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=`rgba(20,70,190,${.55*al})`;ctx.lineWidth=w*2.6;
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.restore();
+  drawBolt(pts,w,al,'110,185,255');
+}
+function ltSpark(x,y,R,sp,big){
+  const V=starVerts(x,y,R*1.02,R*.52), vi=Math.floor(hash(sp.seed,7)*10)%10, [sx,sy]=V[vi];
+  let ex,ey;
+  if(hash(sp.seed,5)<.3){const [tx,ty]=V[(vi+(hash(sp.seed,8)<.5?2:8))%10];ex=tx;ey=ty;}   // ふちに沿って走る
+  else{const ang=Math.atan2(sy-y,sx-x)+(hash(sp.seed,9)-.5)*1.0, L=R*(big?1.5:2.1)*(.6+.55*hash(sp.seed,11));ex=sx+Math.cos(ang)*L;ey=sy+Math.sin(ang)*L;}
+  const al=(sp.f<.35?1:1-(sp.f-.35)/.65)*sp.str, w=Math.max(.8,R*(big?.045:.085)), len=Math.hypot(ex-sx,ey-sy);
+  const pts=boltPts(sx,sy,ex,ey,sp.seed+Math.floor(sp.f*2.5)*3,len*.38);
+  ltBolt(pts,w,al);
+  if(hash(sp.seed,13)<.45){const m=pts[Math.floor(pts.length*.45)],a2=Math.atan2(ey-sy,ex-sx)+(hash(sp.seed,15)<.5?.85:-.85),L2=len*.45;
+    ltBolt(boltPts(m[0],m[1],m[0]+Math.cos(a2)*L2,m[1]+Math.sin(a2)*L2,sp.seed+7,L2*.4),w*.65,al*.8);}
+  ctx.save();ctx.globalCompositeOperation='lighter';bloom(sx,sy,R*.6,'180,225,255',al*.9);bloom(x,y,R*1.5,'140,200,255',al*.3);bloom(x,y,R*.7,'255,255,255',al*.35);ctx.restore();
+}
+function ltCrackle(x,y,R,t,key,big){for(const sp of crackleAt(t,key)) ltSpark(x,y,R,sp,big);}
 /* 星の表示（キャラの足元・手持ち） */
-function drawStars(n,x,y,s){
+function drawStars(n,x,y,s,key=0){
   const R=s*.52, t=now;
   if(n<=3){const gap=R*1.95;for(let i=0;i<n;i++)drawStar(x+(i-(n-1)/2)*gap,y,R,n===1?'silver':'gold',t+i*.18);
     if(n===3){const ph=t*.6,cyc=Math.floor(ph),f=ph-cyc;crossGlint(x+(hash(cyc,3)-.5)*gap*2,y-R*.4,R*1.8,'255,215,130',Math.pow(Math.sin(f*Math.PI),4));}return;}
@@ -2133,11 +2170,11 @@ function drawStars(n,x,y,s){
   ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,R2*3.2,'90,170,255',.6+.25*Math.sin(t*23));flare(x,y,R2*5,'90,170,255',.85);ctx.restore();
   drawStar(x,y,R2,'thunder',t);
   ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,R2*.8,'255,255,255',.5);ctx.restore();
-  zapStreak(x,y,R2,t,71,1.6);zapStreak(x,y,R2,t,113,1.3);
+  ltCrackle(x,y,R2,t,key,false);
   const ph=t*.8,cyc=Math.floor(ph),f=ph-cyc;crossGlint(x+(hash(cyc,7)-.5)*R2*1.4,y-R2*.6,R2*2.2,'160,220,255',Math.pow(Math.sin(f*Math.PI),3));
 }
 /* 虹・稲妻の段階のキャラのオーラ */
-function tierAura(n,x,foot,S){
+function tierAura(n,x,foot,S,key=0){
   if(n<4) return;
   const lt=n>=6, C1=lt?'110,195,255':rgbH(now*160);
   ctx.save();ctx.globalCompositeOperation='lighter';
@@ -2150,11 +2187,14 @@ function tierAura(n,x,foot,S){
   for(let k=0;k<8;k++){const ph=(now*.55+hash(k,n))%1,a=hash(k,3)*6.283,rx=Math.cos(a)*S*.38,yy=foot-ph*S*1.2,al=Math.sin(ph*Math.PI);
     bloom(x+rx,yy,S*.1,lt?'190,235,255':rgbH(now*200+k*45),al);}
   ctx.restore();
-
+  if(lt){for(const sp of crackleAt(now,key)){if(hash(sp.seed,21)>.5)continue;const a=hash(sp.seed,23)*6.283,al=(sp.f<.35?1:1-(sp.f-.35)/.65)*sp.str;
+    ltBolt(boltPts(x+Math.cos(a)*S*.5,foot+Math.sin(a)*S*.16,x+Math.cos(a+.9)*S*.55,foot+Math.sin(a+.9)*S*.18,sp.seed,S*.12),Math.max(.8,S*.015),.9*al);}}
 }
-function tierArcs(r,S){
+function tierArcs(r,S,key=0){   // 足元の星と同じタイミングで、からだのまわりにも稲妻が走る
   const cx=r.px,cy=(r.top+r.foot)/2;
-  zapStreak(cx,cy,S*.42,now,91,.9,Math.max(.7,S*.016));zapStreak(cx,cy,S*.42,now,97,.7,Math.max(.7,S*.014));
+  for(const sp of crackleAt(now,key)){if(hash(sp.seed,31)<.35)continue;
+    const a=hash(sp.seed,33)*6.283,al=(sp.f<.35?1:1-(sp.f-.35)/.65)*sp.str;
+    ltBolt(boltPts(cx+Math.cos(a)*S*.22,cy+Math.sin(a)*S*.35,cx+Math.cos(a+1.5)*S*.48,cy+Math.sin(a+1.5)*S*.55,sp.seed*3+1,S*.28),Math.max(.8,S*.02),.95*al);}
 }
 /* 召喚と合体の演出を出す */
 function fxSummon(x,y,v){
@@ -2193,12 +2233,12 @@ function drawSpot(){
 }
 function drawUnit(v,battle,ext={}){
   const st=!v.dead&&v.stunT>0, SZ=(ext.size||C.UNIT_SIZE)*u;
-  if(v.star>=4&&!v.dead) tierAura(v.star,(ext.x??v.x)*u,(ext.y??v.y)*u+SZ*.42,SZ);
+  if(v.star>=4&&!v.dead) tierAura(v.star,(ext.x??v.x)*u,(ext.y??v.y)*u+SZ*.42,SZ,ltk(v));
   const r=drawChar(v,v.type,ext.size||C.UNIT_SIZE,Object.assign({ring:ringOf(v.star),status:st&&v.frozen?'rgba(150,215,255,.95)':null},ext)); if(!r) return;
-  if(v.star>=6&&!v.dead) tierArcs(r,SZ);
+  if(v.star>=6&&!v.dead) tierArcs(r,SZ,ltk(v));
   if(v.dead||ext.nostar) return;
   if(st) for(let k=0;k<3;k++){const a=now*6+k*2.09;text(v.frozen?'❄':'★',r.px+Math.cos(a)*u*.24,r.top-u*.08+Math.sin(a)*u*.07,u*.16,v.frozen?'#d8f3ff':'#ffe066',null);}
-  drawStars(v.star,r.px,r.foot+u*.1,u*.18);
+  drawStars(v.star,r.px,r.foot+u*.1,u*.18,ltk(v));
   if(battle) hpbar(r.px,r.top+u*.02,u*.62,v.hp/maxHp(v),'#4cc95f');
 }
 function drawEnemy(e){
@@ -2250,7 +2290,7 @@ function drawBench(){
       if(v&&!(drag&&drag.moved&&drag.from.k==='b'&&drag.from.i===i)){
         const sz=.5;
         drawUnit(v,false,{x:(x+w/2)/u,y:(y+h)/u-.15-.42*sz,size:sz,nostar:1,front:1});
-        drawStars(v.star,x+w/2,y+h-u*.08,u*.12);
+        drawStars(v.star,x+w/2,y+h-u*.08,u*.12,ltk(v));
       }
     }
   }
@@ -2557,7 +2597,7 @@ function drawFx(top){
           if(q<.96){
             const eq=Math.min(1,tt/.32), sc=1+.8*(1-easeOut(eq)), R=u*.4*big*sc, al=fade*Math.min(1,eq*1.6);
             emblemRow(T,x,ey,R,now,al);
-            if(lt){zapStreak(x,y-u*.35,u*.5,now*1.6,5,1.4);zapStreak(x,y-u*.35,u*.5,now*1.6,6,1.2);}
+            if(lt) ltCrackle(x,y-u*.35,u*.55,now,5.1,true);
           }
         }
         break;}
