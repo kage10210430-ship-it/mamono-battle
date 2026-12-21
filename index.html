@@ -1283,6 +1283,7 @@ function gachaPull(n){
 /*SIM-END*/
 
 /* ===== サウンド（ブラウザの音源で鳴らすチップチューン） ===== */
+const BGM_VOL=.55*.75;   // BGM全体の音量（もとの0.55の0.75倍）
 const AU={ctx:null,master:null,bgm:null,se:null,noise:null,track:null,step:0,next:0,last:{}};
 const mtof=m=>440*2**((m-69)/12);
 function auInit(){
@@ -1291,7 +1292,7 @@ function auInit(){
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
     const c=new AC(); AU.ctx=c;
     AU.master=c.createGain(); AU.master.gain.value=.8; AU.master.connect(c.destination);
-    AU.bgm=c.createGain(); AU.bgm.gain.value=P&&P.bgm?.55:0; AU.bgm.connect(AU.master);
+    AU.bgm=c.createGain(); AU.bgm.gain.value=P&&P.bgm?BGM_VOL:0; AU.bgm.connect(AU.master);
     AU.se=c.createGain(); AU.se.gain.value=P&&P.se?.9:0; AU.se.connect(AU.master);
     const b=c.createBuffer(1,c.sampleRate,c.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
@@ -1471,7 +1472,7 @@ setInterval(()=>{
 },30);
 function applySound(){
   if(!AU.ctx) return;
-  {const t=AU.ctx.currentTime,g=AU.bgm.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(P.bgm?.55:0,t+.35);} AU.se.gain.value=P.se?.9:0;
+  {const t=AU.ctx.currentTime,g=AU.bgm.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(P.bgm?BGM_VOL:0,t+.35);} AU.se.gain.value=P.se?.9:0;
 }
 addEventListener('pointerdown',auInit,{capture:true});
 addEventListener('keydown',auInit,{capture:true});
