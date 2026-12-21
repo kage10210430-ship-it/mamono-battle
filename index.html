@@ -27,6 +27,8 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+/* 登場演出の筆文字：Yuji Mai (c) 2021 The Yuji Project Authors, SIL Open Font License 1.1（使う文字だけに減らし、名前を NekoFude にしたもの） */
+@font-face{font-family:'NekoFude';src:url(data:font/woff2;base64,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) format('woff2');font-display:block}
 :root{color-scheme:light;--ink:#3a2a4a;--sub:#6f6283;--cream:#fffaf0;--green:#3dbb52;--pink:#ff6fa5;--blue:#3fa9f5;--yellow:#ffc531;--purple:#9b6bff;--gold:#d98a00}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -1467,7 +1469,7 @@ const TRACKS={
 /* ===== BGM =====
    mp3の曲は ls〜le（秒）の間をくり返す。雑魚戦はステージごと（zako1〜9）、ボス戦はボスごと。
    曲の切りかえは、前の曲をフェードアウトしてから次の曲をフェードインする（いきなり始まったり止まったりしない） */
-const MUSIC={nekomaster:{ls:1.0,le:50.2308,v:.62},slimeking:{ls:1.0,le:27.6674,v:.62},treant:{ls:1.0,le:29.2327,v:.62},kraken:{ls:1.0,le:21.57,v:.62},ifrit:{ls:1.0,le:33.9135,v:.62},fenrir:{ls:1.0,le:26.5982,v:.62},raiju:{ls:1.0,le:30.9847,v:.62},lich:{ls:1.0,le:20.984,v:.62},dking:{ls:1.0,le:35.9078,v:.62},zako1:{ls:2.857143,le:37.142857,v:.62},zako2:{ls:1.818186,le:38.181814,v:.62},zako3:{ls:3.52941,le:45.882358,v:.62},zako4:{ls:2.608685,le:36.521723,v:.62},zako5:{ls:3.809524,le:49.52381,v:.62},zako6:{ls:3.037982,le:51.645578,v:.62},zako7:{ls:3.870975,le:50.322585,v:.62},zako8:{ls:3.0,le:39.0,v:.62},zako9:{ls:3.157891,le:41.05263,v:.62}};
+const MUSIC={nekomaster:{ls:65.217392,le:120.0,v:.62,file:'nekomaster2'},slimeking:{ls:1.0,le:27.6674,v:.62},treant:{ls:1.0,le:29.2327,v:.62},kraken:{ls:1.0,le:21.57,v:.62},ifrit:{ls:1.0,le:33.9135,v:.62},fenrir:{ls:1.0,le:26.5982,v:.62},raiju:{ls:1.0,le:30.9847,v:.62},lich:{ls:1.0,le:20.984,v:.62},dking:{ls:1.0,le:35.9078,v:.62},zako1:{ls:2.857143,le:37.142857,v:.62},zako2:{ls:1.818186,le:38.181814,v:.62},zako3:{ls:3.52941,le:45.882358,v:.62},zako4:{ls:2.608685,le:36.521723,v:.62},zako5:{ls:3.809524,le:49.52381,v:.62},zako6:{ls:3.037982,le:51.645578,v:.62},zako7:{ls:3.870975,le:50.322585,v:.62},zako8:{ls:3.0,le:39.0,v:.62},zako9:{ls:3.157891,le:41.05263,v:.62}};
 const BB={buf:{},load:{},cur:null,want:undefined};
 const FADE={out:1.2,inMp3:1.6,inSeq:2.0};   // 秒：フェードアウト・mp3のフェードイン・ピコピコ曲のフェードイン
 function busNew(){const c=AU.ctx,gi=c.createGain(),go=c.createGain();gi.gain.value=.0001;gi.connect(go);go.connect(AU.bgm);return{gi,go};}
@@ -1478,7 +1480,7 @@ function sCurve(g,from,to,t,dur){   // ゆるやかなS字の音量変化
 }
 function musLoad(k){
   if(!k||!AU.ctx||!MUSIC[k]||BB.buf[k]||BB.load[k]) return;
-  BB.load[k]=fetch('bgm/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+  BB.load[k]=fetch('bgm/'+(MUSIC[k].file||k)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
     .then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej)))
     .then(buf=>{BB.buf[k]=buf;if(BB.want===k&&!(BB.cur&&BB.cur.k===k))musPlay(k,0);})
     .catch(()=>{BB.load[k]=null;});
@@ -3073,6 +3075,7 @@ function warnBand(y,a,dir){
    裏ステージ（ねこますたー）：「なにかがくる…！」→ 桜のつむじ風と鬼火の中から現れてポーズ → 扇と落款のついたボス名
    どちらも、演出の間からボス戦の音楽が流れる */
 function introTick(dt){
+  if(G.intro.neko){introTickNeko(dt);return;}
   const I=G.intro, pt=I.t;
   I.t+=dt; const cr=a=>pt<a&&I.t>=a;
   if(cr(0)) play('rumble');
@@ -3086,7 +3089,7 @@ function introTick(dt){
   if(I.neko&&cr(I.land+2.6)){play('stamp');G.shake=.22;}
   if(I.t>=I.dur) G.intro=null;
 }
-function introSkip(){const I=G.intro; if(I&&I.t>0) I.t=Math.max(I.t,I.dur-.45);}
+function introSkip(){const I=G.intro; if(I&&I.neko){nekoSkip();return;} if(I&&I.t>0) I.t=Math.max(I.t,I.dur-.45);}
 /* 赤い（紫の）脈動のふち */
 function introVignette(t,until,fh,col){
   if(t>=until+.3) return;
@@ -3135,9 +3138,9 @@ function introNamePlate(tt,fade,title,name,fh){
 function drawIntro(){
   const I=G.intro;
   if(!I) return;
-  if(I.t<0) return;
+  if(I.t<(I.neko?-1:0)) return;
   const bs=G.enemies.filter(e=>e.boss); if(!bs.length) return;
-  if(I.neko){drawIntroNeko(I,bs[0]);return;}
+  if(I.neko){drawIntroNeko2(I,bs[0]);return;}
   const t=I.t, D=I.dur, L=I.land, Wn=I.warn, fh=FH*u, mid=bs.some(e=>e.mid);
   const fade=clamp((D-t)/.45,0,1);
   ctx.fillStyle=`rgba(8,2,18,${Math.min(1,t/.5)*.8*fade})`; ctx.fillRect(0,0,W,fh);
@@ -3212,6 +3215,290 @@ function nekoNamePlate(tt,fade,fh){
     text('猫',0,R*.05,R*1.2,'#fff2e8',null);ctx.restore();}
   ctx.restore();
 }
+/* ===== ねこますたー登場（曲「怒りの日」に合わせる） =====
+   前奏（曲の0〜10.4秒）：鐘が鳴るたびに奥の行灯から順に消え、詩が一行ずつ浮かぶ。花は黒ずんで散り、月は紅に染まる。
+     心臓の鼓動が速くなり、御簾の向こうで金の目がひらく → 瞳が細まり、真っ暗で無音の「間」
+   10.43秒（一撃目）：紅い一閃で御簾が切り裂かれ、ねこますたーが姿をあらわす（行灯は青い鬼火でともり直す）
+   2撃目で名前、4撃目で落款。画面の時間は曲の再生位置そのもの（音楽とずれない）。タップで一撃目まで、もう一度で最後まで */
+const NK={hit:10.434785,bar:2.608696,bells:[1.3043,3.9130,6.5217],
+  beats:[5.2174,5.4620,6.5217,6.7663,7.8261,8.0217,8.4783,8.6739,9.1304,9.2935,9.6196,9.7826],
+  lines:['灯は消え','花は散り','月は紅に'],dur:15.3};
+NK.ham=[0,1,2,3].map(i=>NK.hit+i*NK.bar/2);
+const FUDE='"NekoFude","Yu Mincho","Hiragino Mincho ProN",serif';
+const nkL=(a,b,k)=>a+(b-a)*k;
+const nkMix=(c1,c2,k)=>c1.map((v,i)=>Math.round(nkL(v,c2[i],k))).join(',');
+try{document.fonts&&document.fonts.load('40px NekoFude','灯は消え');}catch(e){}
+
+function nekoIntroNew(){return {t:-.9,dur:NK.dur,neko:2,t0:null};}
+/* 曲を off 秒の位置から、delay 秒後に鳴らす（まだ読みこめていなければ、読みこめた時点で introTickNeko が鳴らす） */
+function nekoMusStart(off,delay){
+  const c=AU.ctx, k='nekomaster', I=G.intro; if(!c||!I) return;
+  musStop(delay>0?delay:.25);
+  if(!BB.buf[k]){BB.want=null;musLoad(k);return;}
+  const m=MUSIC[k], buf=BB.buf[k], s=c.createBufferSource(), bus=busNew(), t=c.currentTime+.03+(delay||0);
+  s.buffer=buf; s.loop=true; s.loopStart=m.ls; s.loopEnd=Math.min(m.le,buf.duration);
+  s.connect(bus.gi); s.start(t,off); sCurve(bus.gi,.0001,m.v||.62,t,.06);
+  BB.cur={k,bus,src:s}; BB.want=k; I.t0=t-off;
+}
+function introTickNeko(dt){
+  const I=G.intro, pt=I.t, c=AU.ctx, run=c&&c.state==='running';
+  if(I.t0==null&&!I.late&&run&&BB.buf.nekomaster){I.late=1;nekoMusStart(Math.max(0,I.t),Math.max(0,-I.t));}
+  if(I.t0!=null&&run) I.t=Math.max(pt,c.currentTime-I.t0); else I.t+=dt;
+  const cr=a=>pt<a&&I.t>=a, se=!P||!P.bgm||I.t0==null;   // 曲が聞こえないときだけ効果音で代わりに
+  for(const b of NK.bells) if(cr(b)){G.shake=Math.max(G.shake,.16);if(se)play('bell');}
+  NK.beats.forEach((b,i)=>{if(cr(b)){if(i>=4)G.shake=Math.max(G.shake,.07+.025*(i-4));if(se)play('heart');}});
+  if(cr(NK.hit)){G.shake=1.1;G.flash=Math.max(G.flash,.12);play('gong');for(const e of G.enemies)if(e.boss)addFx({k:'quake',x:e.x,y:e.y+.3,r:2.6,life:.9});}
+  for(let i=1;i<4;i++) if(cr(NK.ham[i])){G.shake=Math.max(G.shake,.38+.07*i);G.flash=Math.max(G.flash,.14);}
+  if(cr(NK.ham[3])) play('stamp');
+  if(I.t>=I.dur) G.intro=null;
+}
+function nekoSkip(){
+  const I=G.intro; if(!I) return;
+  if(I.t<NK.hit-.35){I.t=NK.hit-.3; if(I.t0!=null) nekoMusStart(I.t,0);}
+  else if(I.t>NK.hit+.5) I.t=Math.max(I.t,I.dur-.45);
+}
+
+/* ---- 部品 ---- */
+function nkAndon(x,y,s,lit,blue,t,i,off){   // 行灯（床に置くあかり）。lit 1→0 で消える、blue 0→1 で青い鬼火
+  const w=s*.42, h=s*.62, top=y-h-s*.18, col=nkMix([255,170,80],[110,160,255],blue);
+  if(lit>.01){ctx.save();ctx.globalCompositeOperation='lighter';
+    glow(x,y-h*.55-s*.1,s*1.9,col,.14*lit);bloom(x,y-h*.55-s*.1,s*.95,nkMix([255,214,150],[180,210,255],blue),.45*lit);ctx.restore();}
+  // 脚
+  ctx.fillStyle='#160a08';
+  ctx.fillRect(x-w*.62,y-s*.2,s*.05,s*.2);ctx.fillRect(x+w*.62-s*.05,y-s*.2,s*.05,s*.2);
+  // 紙の面
+  const k=lit, pc=nkMix(nkMix([70,40,30],[255,228,170],k).split(',').map(Number),[200,220,255],blue*k);
+  const g=ctx.createLinearGradient(x,top,x,top+h);
+  g.addColorStop(0,`rgb(${pc})`);g.addColorStop(1,`rgb(${nkMix(pc.split(',').map(Number),[40,16,10],.45)})`);
+  ctx.fillStyle=g;ctx.fillRect(x-w*.55,top,w*1.1,h);
+  // 木の枠
+  ctx.strokeStyle='#241008';ctx.lineWidth=Math.max(1,s*.045);ctx.strokeRect(x-w*.55,top,w*1.1,h);
+  ctx.lineWidth=Math.max(1,s*.02);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+h);ctx.moveTo(x-w*.55,top+h*.5);ctx.lineTo(x+w*.55,top+h*.5);ctx.stroke();
+  ctx.fillStyle='#241008';ctx.fillRect(x-w*.68,top-s*.07,w*1.36,s*.08);ctx.fillRect(x-w*.68,top+h,w*1.36,s*.06);
+  // 炎のゆらぎ（紙ごしの芯）
+  if(lit>.01){const fl=.8+.2*Math.sin(t*23+i*3)*Math.sin(t*7+i);
+    ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,top+h*.62,s*.24*fl,nkMix([255,236,170],[200,230,255],blue),.9*lit);ctx.restore();}
+  // 消えたあとの煙
+  if(off!=null&&t>off&&t<off+2.4&&blue<.01){const q=(t-off)/2.4;
+    for(let j=0;j<4;j++){const qq=q-j*.12; if(qq<=0) continue;
+      const yy=top-s*.1-qq*s*2.4, xx=x+Math.sin(qq*6+j*2+i)*s*.18*qq;
+      ctx.fillStyle=`rgba(150,140,150,${.22*(1-qq)*Math.min(1,qq*6)})`;ctx.beginPath();ctx.arc(xx,yy,s*(.08+.22*qq),0,7);ctx.fill();}}
+}
+function nkMoon(x,y,R,red,a,pulse){
+  if(a<=0) return; const c1=nkMix([214,218,236],[205,22,38],red), c2=nkMix([150,156,186],[110,6,18],red);
+  ctx.save();ctx.globalCompositeOperation='lighter';glow(x,y,R*2.1*(1+.05*pulse),nkMix([170,180,230],[230,30,50],red),.42*a);ctx.restore();
+  ctx.save();ctx.globalAlpha=a;
+  const g=ctx.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R);g.addColorStop(0,`rgb(${nkMix(c1.split(',').map(Number),[255,255,255],.25)})`);g.addColorStop(.7,`rgb(${c1})`);g.addColorStop(1,`rgb(${c2})`);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
+  ctx.fillStyle=`rgba(${c2},.35)`;
+  for(const [dx,dy,r] of [[-.35,-.2,.16],[.25,.1,.22],[-.05,.42,.12],[.4,-.38,.09],[-.45,.25,.08]]){ctx.beginPath();ctx.arc(x+dx*R,y+dy*R,r*R,0,7);ctx.fill();}
+  ctx.restore();
+}
+function nkEyes(cx,cy,sep,ew,open,slit,a,hot){   // 金の猫の目。open 0〜1、slit 1で瞳が糸のように細い
+  if(a<=0||open<=.02) return;
+  for(const sx of [-1,1]){
+    const x=cx+sx*sep, h=ew*.34*open, ix=x-sx*ew*.5, iy=cy+ew*.06, ox=x+sx*ew*.5, oy=cy-ew*.16;
+    ctx.save();ctx.globalCompositeOperation='lighter';glow(x,cy,ew*1.5,'255,170,40',(.3+.25*hot)*a*open);ctx.restore();
+    ctx.save();ctx.globalAlpha=a;
+    ctx.beginPath();ctx.moveTo(ix,iy);ctx.quadraticCurveTo(x,cy-h*2.1,ox,oy);ctx.quadraticCurveTo(x+sx*ew*.05,cy+h*1.9,ix,iy);ctx.closePath();
+    ctx.save();ctx.clip();
+    const g=ctx.createRadialGradient(x,cy,0,x,cy,ew*.55);g.addColorStop(0,'#fff8b0');g.addColorStop(.45,'#ffc52a');g.addColorStop(.85,'#d06a00');g.addColorStop(1,'#5a1c00');
+    ctx.fillStyle=g;ctx.fillRect(x-ew,cy-ew,ew*2,ew*2);
+    const pw=ew*nkL(.2,.035,slit);
+    ctx.fillStyle='#080204';ctx.beginPath();ctx.ellipse(x,cy,pw,ew*.42,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(x-sx*ew*.12,cy-h*.35,ew*.045,0,7);ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(20,4,0,.9)';ctx.lineWidth=Math.max(1,ew*.035);ctx.stroke();
+    ctx.restore();
+  }
+}
+function nkMisuShape(x0,x1,yb,band,glowA,cx,cy){   // 御簾（すだれ）。上の帽額（もこう）から yb まで
+  const w=x1-x0;
+  ctx.fillStyle='rgba(38,20,10,.74)';ctx.fillRect(x0,band,w,yb-band);
+  // 竹ひご
+  const st=Math.max(2,u*.055);
+  for(let y=band;y<yb;y+=st){
+    ctx.fillStyle=(Math.round((y-band)/st)%2)?'rgba(120,84,40,.5)':'rgba(70,44,20,.55)';ctx.fillRect(x0,y,w,Math.max(1,st*.45));}
+  // 向こうの光が竹ひごのすき間からもれる
+  if(glowA>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.beginPath();ctx.rect(x0,band,w,yb-band);ctx.clip();
+    for(let y=band+st*.5;y<yb;y+=st){const d=Math.abs(y-cy)/(u*1.6); if(d>1) continue;
+      ctx.fillStyle=`rgba(255,${(90+60*(1-d))|0},70,${.1*glowA*(1-d)})`;ctx.fillRect(x0,y,w,Math.max(1,st*.4));}
+    ctx.restore();}
+  // 編み糸
+  ctx.strokeStyle='rgba(30,14,6,.75)';ctx.lineWidth=Math.max(1,u*.02);
+  for(let k=1;k<6;k++){const x=x0+w*k/6;ctx.beginPath();ctx.moveTo(x,band);ctx.lineTo(x,yb);ctx.stroke();}
+  // 下の縁（太い竹）
+  ctx.fillStyle='#2a160a';ctx.fillRect(x0,yb-u*.06,w,u*.08);
+  // 帽額：紅の錦に金の菱もよう
+  ctx.fillStyle='#5a0c1a';ctx.fillRect(x0-u*.08,0,w+u*.16,band);
+  ctx.fillStyle='#c9a03c';ctx.fillRect(x0-u*.08,band-u*.035,w+u*.16,u*.035);ctx.fillRect(x0-u*.08,band*.12,w+u*.16,u*.025);
+  ctx.strokeStyle='rgba(225,185,80,.7)';ctx.lineWidth=Math.max(1,u*.016);
+  for(let x=x0+u*.1;x<x1;x+=u*.3){const y=band*.56,r=u*.09;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.stroke();}
+}
+function nkTassel(x,y0,y1,t,i){   // 総角（あげまき）の房
+  const sw=Math.sin(t*1.3+i*2)*u*.04;
+  ctx.strokeStyle='#a8122a';ctx.lineWidth=Math.max(1.5,u*.035);ctx.beginPath();ctx.moveTo(x,y0);ctx.quadraticCurveTo(x+sw*.5,(y0+y1)/2,x+sw,y1);ctx.stroke();
+  ctx.fillStyle='#c4162e';ctx.beginPath();ctx.arc(x+sw,y1,u*.085,0,7);ctx.fill();
+  ctx.fillStyle='#8e0e22';ctx.beginPath();ctx.moveTo(x+sw-u*.08,y1+u*.05);ctx.lineTo(x+sw+u*.08,y1+u*.05);ctx.lineTo(x+sw+u*.11,y1+u*.42);ctx.lineTo(x+sw-u*.11,y1+u*.42);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d8b04a';ctx.fillRect(x+sw-u*.085,y1+u*.06,u*.17,u*.035);
+}
+function nkVert(str,x,y0,sz,t0,t,a){   // 縦書きの詩：筆でにじむように一文字ずつ
+  const ch=[...str];
+  ctx.save();ctx.font=`${Math.round(sz)}px ${FUDE}`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ch.forEach((c,j)=>{const q=clamp((t-t0-j*.13)/.45,0,1); if(q<=0) return;
+    const y=y0+j*sz*1.12;
+    ctx.globalAlpha=a*q;ctx.shadowColor='rgba(200,16,40,.95)';ctx.shadowBlur=sz*(.25+.7*(1-q));
+    ctx.fillStyle='#f3e8d4';ctx.fillText(c,x,y+sz*.12*(1-q));
+    ctx.shadowBlur=0;ctx.globalAlpha=a*q*(1-q)*.8;ctx.fillStyle='#ff4060';ctx.fillText(c,x,y);});
+  ctx.restore();
+}
+function nkPetals(t,fh,a,dark,pull,cx,cy){
+  if(a<=0) return;
+  const pink=[255,198,218], blood=[92,8,22];
+  for(let i=0;i<56;i++){
+    const sp=.5+hash(i,3)*.8, fs=1+dark*1.2;
+    let x=((hash(i,1)*W+t*u*(.45+hash(i,4)*.5)*sp*fs+Math.sin(t*1.3+i)*u*.3)%(W+u))-u*.5,
+        y=((hash(i,2)*fh+t*u*.8*sp*fs)%(fh+u))-u*.5;
+    if(pull>0){const k=pull*(.55+.45*hash(i,8)), an=t*3+i, r=u*(.5+1.4*hash(i,9))*(1-k*.6);
+      x=nkL(x,cx+Math.cos(an)*r,k);y=nkL(y,cy+Math.sin(an)*r*.5,k);}
+    const col=`rgb(${nkMix(pink,blood,clamp(dark*(.7+.6*hash(i,7)),0,1))})`;
+    petal(x,y,u*(.05+hash(i,5)*.05),t*(1+hash(i,6)*2)+i,col,a*(.55+.45*hash(i,7)));
+  }
+}
+function nkBurst(tt,cx,cy,a){   // 一撃目で四方へ散る花びらと金箔
+  if(tt<0||tt>2.2||a<=0) return;
+  for(let i=0;i<80;i++){
+    const an=hash(i,11)*6.283, v=u*(2.5+5*hash(i,12)), d=v*(1-Math.exp(-tt*2.6))/2.6, g=u*.9*tt*tt;
+    const x=cx+Math.cos(an)*d, y=cy+Math.sin(an)*d*.8+g, q=1-tt/2.2;
+    if(i%4===0){ctx.save();ctx.globalAlpha*=a*q;ctx.fillStyle='#f0c850';ctx.translate(x,y);ctx.rotate(tt*6+i);ctx.fillRect(-u*.04,-u*.04,u*.08,u*.08);ctx.restore();}
+    else petal(x,y,u*(.06+.05*hash(i,13)),tt*8+i,i%3?'#7a0a1e':'#d02040',a*q);
+  }
+}
+function nkSlash(tt,x0,y0,x1,y1){   // 紅い一閃（筆のはらい）
+  if(tt<0||tt>1.6) return;
+  const rv=clamp(tt/.1,0,1), fa=tt<.25?1:Math.max(0,1-(tt-.25)/1.35), dx=x1-x0, dy=y1-y0, L=Math.hypot(dx,dy), nx=-dy/L, ny=dx/L, N=40;
+  const pts=[],pts2=[];
+  for(let k=0;k<=N;k++){const s=k/N*rv, w=u*.36*Math.pow(Math.sin(Math.PI*Math.min(1,s*1.05)),.7)*(1+.25*(hash(k,21)-.5)), x=x0+dx*s, y=y0+dy*s;
+    pts.push([x+nx*w,y+ny*w]);pts2.push([x-nx*w*.55,y-ny*w*.55]);}
+  ctx.save();ctx.globalAlpha=fa;
+  ctx.fillStyle='#a8001c';ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));for(let k=pts2.length-1;k>=0;k--)ctx.lineTo(pts2[k][0],pts2[k][1]);ctx.closePath();ctx.fill();
+  ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,200,200,${.8*Math.max(0,1-tt/.5)})`;ctx.lineWidth=Math.max(1.5,u*.05);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+dx*rv,y0+dy*rv);ctx.stroke();
+  for(let k=0;k<14;k++){const s=hash(k,31)*rv, x=x0+dx*s+nx*u*(hash(k,32)-.5)*.9, y=y0+dy*s+ny*u*(hash(k,32)-.5)*.9;
+    ctx.fillStyle='#a8001c';ctx.beginPath();ctx.arc(x+tt*u*.3*(hash(k,33)-.5),y+tt*tt*u*.6,u*(.025+.04*hash(k,34)),0,7);ctx.fill();}
+  ctx.restore();
+}
+function nkNamePlate(tt,fade,fh,stampAt){
+  const y=fh*.77, H=u*1.8, q=easeOut(Math.min(1,tt/.45)), half=W/2*q;
+  ctx.save();ctx.globalAlpha=fade;
+  const g=ctx.createLinearGradient(0,y-H/2,0,y+H/2);g.addColorStop(0,'rgba(40,6,14,.94)');g.addColorStop(.5,'rgba(10,2,6,.97)');g.addColorStop(1,'rgba(40,6,14,.94)');
+  ctx.fillStyle=g;ctx.fillRect(W/2-half,y-H/2,half*2,H);
+  ctx.fillStyle='#d4a43a';ctx.fillRect(W/2-half,y-H/2,half*2,u*.045);ctx.fillRect(W/2-half,y+H/2-u*.045,half*2,u*.045);
+  const fq=easeOut(clamp((tt-.2)/.6,0,1)); if(fq>0){ctx.save();ctx.beginPath();ctx.rect(0,y-H/2,W,H);ctx.clip();drawFan(W/2,y+H*.62,H*1.08,fq);ctx.restore();}
+  const tq=clamp((tt-.45)/.4,0,1); ctx.globalAlpha=fade*tq;
+  ctx.font=`${Math.round(u*.24)}px ${FUDE}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f0d080';ctx.fillText('裏ステージ　ねこのみやこの主',W/2,y-H*.3);
+  const nsz=Math.min(u*.78,W/6.6), wq=clamp((tt-.6)/.55,0,1), xl=W/2-nsz*3.3, xr=xl+nsz*6.6*wq;
+  ctx.globalAlpha=fade;ctx.save();ctx.beginPath();ctx.rect(0,y-H/2,xr,H);ctx.clip();
+  ctx.save();ctx.globalCompositeOperation='lighter';glow(W/2,y+H*.1,nsz*2.8,'255,60,90',.34);ctx.restore();
+  ctx.font=`${Math.round(nsz)}px ${FUDE}`;ctx.lineJoin='round';ctx.lineWidth=Math.max(2,nsz*.14);ctx.strokeStyle='#5a0614';ctx.strokeText('ねこますたー',W/2,y+H*.1);
+  const ng=ctx.createLinearGradient(0,y-nsz*.4,0,y+nsz*.6);ng.addColorStop(0,'#fff6d8');ng.addColorStop(.55,'#f2c758');ng.addColorStop(1,'#b8781c');
+  ctx.fillStyle=ng;ctx.fillText('ねこますたー',W/2,y+H*.1);
+  ctx.restore();
+  if(wq>0&&wq<1){ctx.save();ctx.globalCompositeOperation='lighter';flare(xr,y+H*.1,u*1.1,'255,190,200',1);ctx.restore();}
+  const sq=clamp((tt-stampAt)/.14,0,1);
+  if(sq>0){const sc=1+1.3*(1-sq), R=u*.3*sc, sx=Math.min(W-u*.42,W/2+nsz*3.3), sy=y+H*.12;
+    ctx.save();ctx.globalAlpha=fade*sq;ctx.translate(sx,sy);ctx.rotate(-.1);
+    ctx.fillStyle='#c41e2a';ctx.fillRect(-R,-R,R*2,R*2);ctx.strokeStyle='rgba(255,236,220,.9)';ctx.lineWidth=Math.max(1,R*.08);ctx.strokeRect(-R*.8,-R*.8,R*1.6,R*1.6);
+    ctx.font=`${Math.round(R*1.25)}px ${FUDE}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff2e8';ctx.fillText('猫',0,R*.06);ctx.restore();}
+  ctx.restore();
+}
+
+/* ---- 本体 ---- */
+function drawIntroNeko2(I,b){
+  const t=I.t, D=I.dur, H0=NK.hit, fh=FH*u, fade=clamp((D-t)/.5,0,1), S=C.BOSS_SIZE;
+  const bx=b.x*u, by=b.y*u, foot=by+u*S*.42, cy=by-u*.15;         // cy：顔のあたり
+  const mw=Math.min(W*.36,u*1.85), x0=bx-mw, x1=bx+mw, band=u*.34, yb=foot+u*.12;
+  const pre=t<H0, tt=t-H0;
+  // 暗さ（鐘ごとに一段ずつ暗くなる）
+  let dk=clamp((t+.9)/1.2,0,1)*.87;
+  NK.bells.forEach((bt,i)=>{dk+=.045*clamp((t-bt)/.4,0,1);});
+  if(!pre) dk=nkL(1,.76,clamp(tt/.5,0,1));
+  ctx.fillStyle=`rgba(6,3,12,${dk*fade})`;ctx.fillRect(0,0,W,fh);
+  if(!pre){ctx.fillStyle=`rgba(110,0,18,${.16*fade})`;ctx.fillRect(0,0,W,fh);}
+  // 鼓動（紅いふち）
+  let pu=0; NK.beats.forEach((bt,i)=>{if(t>=bt) pu+=Math.exp(-(t-bt)*7)*(.35+.06*i);});
+  if(pre&&pu>0){const g=ctx.createRadialGradient(W/2,fh/2,fh*.2,W/2,fh/2,fh*.75);g.addColorStop(0,'rgba(150,0,20,0)');g.addColorStop(1,`rgba(150,0,20,${Math.min(.7,pu)})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,fh);}
+  // 月（御簾の向こう）
+  const red=pre?clamp((t-5.0)/2.8,0,1):1, mA=pre?clamp((t+.4)/1.2,0,1):1;
+  ctx.save();if(pre||tt<.05){ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();}
+  nkMoon(bx,cy-u*.05,u*(pre?1.35:1.42),red,mA*fade*(pre?1:.82),Math.min(1,pu));
+  ctx.restore();
+  // 御簾の向こうの影（黒いねこますたー）
+  if(pre){const sa=clamp((t-6.4)/2.2,0,1);
+    if(sa>0){ctx.save();ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();ctx.filter='brightness(0)';ctx.globalAlpha=sa*.92;
+      drawChar(b,b.type,S,{y:b.y,front:1,pose:0});ctx.filter='none';ctx.globalAlpha=1;ctx.restore();}}
+  // 行灯（奥→中→手前の順に消える。一撃目で青い鬼火がともる）
+  const blue=pre?0:clamp((tt-.15)/.35,0,1);
+  const AN=[[.30,3.25,.62,0],[.18,4.45,.86,1],[.06,5.85,1.15,2]];
+  AN.forEach(([fx,yy,sc,gi],k)=>{
+    const off=NK.bells[gi], lit=pre?(t<off?1:Math.max(0,1-(t-off)/.3)*(.6+.4*Math.sin((t-off)*60))):blue;
+    for(const side of [0,1]){const x=side?W-W*fx:W*fx;nkAndon(x,yy*u,sc*u,Math.max(0,lit),blue,t,k*2+side,pre?off:null);}
+  });
+  // 鐘の波紋
+  if(pre) NK.bells.forEach(bt=>{const q=(t-bt)/1.8; if(q<=0||q>=1) return;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,200,120,${.3*(1-q)})`;ctx.lineWidth=Math.max(1,u*.05*(1-q));
+    ctx.beginPath();ctx.ellipse(bx,band,W*.85*easeOut(q),W*.32*easeOut(q),0,0,Math.PI);ctx.stroke();ctx.restore();});
+  // 花びら
+  const dark=pre?clamp((t-3.9)/3.9,0,1):1, pull=pre?clamp((t-7.9)/1.8,0,1):0;
+  nkPetals(t,fh,fade*clamp((t+.6)/1,0,1)*(pre?1:.7),dark,pull,bx,cy);
+  // 琴の駆け上がり：金の粉がのぼる
+  if(pre&&t>6.4&&t<8.6) for(let i=0;i<22;i++){const q=(t-6.52-i*.055)/1.3; if(q<=0||q>=1) continue;
+    const x=nkL(W*hash(i,41),bx+(hash(i,42)-.5)*u*2,q), y=nkL(fh*.9,yb,easeOut(q));
+    ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,u*.12,'255,210,110',.8*(1-q));ctx.restore();}
+  // 御簾（前奏のあいだ）／一撃目で切り裂かれて落ちる
+  const sl=[x1+u*.6,band-u*.3,x0-u*.6,yb+u*.9];
+  if(pre){
+    nkMisuShape(x0,x1,yb,band,red*mA,bx,cy);
+    const op=easeOut(clamp((t-7.83)/1.5,0,1)), slit=clamp((t-9.62)/.16,0,1), hot=Math.min(1,pu), ea=clamp((10.15-t)/.25,0,1);
+    nkEyes(bx,cy,mw*.34,mw*.42,op,Math.max(.25,slit),ea,hot);
+    if(t>9.78&&t<10.1){ctx.save();ctx.globalCompositeOperation='lighter';flare(bx,cy,u*2.4,'255,220,120',Math.sin(clamp((t-9.78)/.32,0,1)*Math.PI));ctx.restore();}
+    // 竹ひごの影を目の上にも
+    ctx.save();ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();ctx.fillStyle='rgba(30,14,6,.35)';
+    for(let y=band;y<yb;y+=Math.max(2,u*.11))ctx.fillRect(x0,y,x1-x0,Math.max(1,u*.022));ctx.restore();
+    nkTassel(x0+(x1-x0)*.12,band,yb+u*.25,t,0);nkTassel(x1-(x1-x0)*.12,band,yb+u*.25,t,1);
+  }else if(tt<.9){
+    const q=tt/.9, nx=sl[2]-sl[0], ny=sl[3]-sl[1];
+    for(const sd of [1,-1]){
+      ctx.save();ctx.globalAlpha=Math.max(0,1-q*1.2)*fade;
+      ctx.translate(sd*u*.5*q,u*2.2*q*q);ctx.translate(bx,band);ctx.rotate(sd*.35*q);ctx.translate(-bx,-band);
+      ctx.beginPath();ctx.moveTo(sl[0]-nx*2,sl[1]-ny*2);ctx.lineTo(sl[0]+nx*3,sl[1]+ny*3);
+      ctx.lineTo(sl[0]+nx*3+sd*ny*9,sl[1]+ny*3-sd*nx*9);ctx.lineTo(sl[0]-nx*2+sd*ny*9,sl[1]-ny*2-sd*nx*9);ctx.closePath();ctx.clip();
+      nkMisuShape(x0,x1,yb,band,0,bx,cy);ctx.restore();}
+  }
+  // 一撃目のあと：ねこますたー
+  if(!pre){
+    const ra=fade*clamp(tt/.2,0,1);
+    introRays(b,t,H0,ra*.7,'255,90,120',1.15);
+    for(let i=0;i<6;i++){const an=t*1.4+i*1.047, r=u*1.4*clamp(tt/.5,0,1), x=bx+Math.cos(an)*r, y=cy+Math.sin(an)*r*.45;
+      ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,u*.34,'110,160,255',.85*ra);ctx.restore();ellipse(x,y,u*.055,u*.075,'#e8f0ff');}
+    ellipse(bx,foot,u*S*.5,u*S*.16,`rgba(0,0,0,${.35*ra+.001})`);
+    const pose=tt<.45?3:2, k=tt<.3?1+.1*Math.sin(tt/.3*Math.PI):1;
+    ctx.globalAlpha=Math.max(.001,fade);drawChar(b,b.type,S*k,{y:b.y,front:1,pose});ctx.globalAlpha=1;
+    nkBurst(tt,bx,cy,fade);
+    nkSlash(tt,sl[0],sl[1],sl[2],sl[3]);
+    if(tt<.08){ctx.fillStyle=`rgba(255,240,244,${.8*(1-tt/.08)})`;ctx.fillRect(0,0,W,fh);}
+    if(tt<.4){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(170,10,40,${.45*(1-tt/.4)})`;ctx.fillRect(0,0,W,fh);ctx.restore();}
+    // 2撃目で名前、4撃目で落款
+    const pt0=NK.ham[1]-H0; if(tt>pt0) nkNamePlate(tt-pt0,fade,fh,NK.ham[3]-NK.ham[1]);
+  }
+  // 詩（縦書き、右の行から）
+  if(pre){const la=clamp((9.6-t)/.5,0,1), sz=Math.min(u*.58,W*.1), y0=fh*.36;
+    NK.lines.forEach((s,i)=>nkVert(s,W/2+(1-i)*sz*1.35,y0,sz,NK.bells[i]+.12,t,la*fade));}
+  // 無音の「間」：真っ暗
+  if(pre&&t>9.78){const k=clamp((t-9.78)/.1,0,1);ctx.fillStyle=`rgba(0,0,0,${k})`;ctx.fillRect(0,0,W,fh);
+    if(t<10.15){const op=1,ea=clamp((10.15-t)/.3,0,1);nkEyes(bx,cy,mw*.34,mw*.42,op*(1-clamp((t-9.95)/.2,0,1)*.9),1,ea,1);}}
+}
+
 function drawIntroNeko(I,b){
   const t=I.t, D=I.dur, L=I.land, Wn=I.warn, fh=FH*u, fade=clamp((D-t)/.5,0,1);
   ctx.fillStyle=`rgba(10,6,30,${Math.min(1,t/.5)*.86*fade})`;ctx.fillRect(0,0,W,fh);
@@ -3417,12 +3704,12 @@ function handleEvents(){
     if(ev.t==='wave'){
       setMsg(`WAVE ${G.wave-1} クリア！ +${ev.reward}コア｜次：${preview(G.wave)}`);
       addFx({k:'banner',txt:'クリア！',x:FW/2,y:FH*.4,life:1.3,col:'#5be36f'});
-      play('clear'); saveRun(); setBgm(isBossWave(G.wave)||isMidWave(G.wave)?'boss':'battle');
+      play('clear'); saveRun(); if(!(G.intro&&G.intro.neko))setBgm(isBossWave(G.wave)||isMidWave(G.wave)?'boss':'battle');
     }else if(ev.t==='core'){play('coin');
     }else if(ev.t==='rage'){setMsg('戦いが長引いて、敵がいかりだした！ だんだん強くなるぞ');}
     else if(ev.t==='bossin'){
       const neko=isBossWave(G.wave)&&stageDef().boss==='nekomaster';
-      G.intro=neko?{t:-.3,dur:7.6,warn:2.3,land:3.5,neko:1}:{t:-.3,dur:6.2,warn:1.8,land:2.7}; setBgm('boss');
+      G.intro=neko?nekoIntroNew():{t:-.3,dur:6.2,warn:1.8,land:2.7}; if(neko)nekoMusStart(0,.9); else setBgm('boss');
       setMsg(isMidWave(G.wave)?'歴代のボスたちが立ちはだかる！ 準備ができたら「開始」':`ボス「${E[stageDef().boss].name}」があらわれた！ 準備ができたら「開始」`);
     }
     else if(ev.t==='boss'){
