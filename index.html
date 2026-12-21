@@ -1189,6 +1189,23 @@ function bossSkill(e,d,sm,dt,atk){
   }
   return true;
 }
+/* ---- ねこますたーの通常攻撃「分身乱舞」：体が8つ（紅月では12）に分かれ、ねらった相手を囲んでから、次々に斬りぬける。
+   合計の強さは、ふつうの通常攻撃を同じ時間くり返したときとほぼ同じ。4体に1体は、ほかの仲間をねらう ---- */
+const NK_RAN=1.4;   // 分身乱舞の強さの倍率
+function nkRanbu(e,t,atk){
+  const n=e.rg?12:8, gap=e.rg?.065:.1, t0=.5, len=t0+gap*n+.42, L=alive(), cl=[], a0=Math.random()*6.283, pw=NK_RAN*len/1.38/n;
+  for(let i=0;i<n;i++){
+    const o=i%4===3&&L.length>1?L.filter(v=>v!==t):null, k=(i*3)%n;   // となり同士が続けて動かないように、とびとびの順番で
+    cl.push({tg:o?o[rnd(o.length)]:t,an:a0+k*6.2832/n,ht:t0+i*gap,i});
+  }
+  e.anim=e.animLen=len; e.mo='nk_bun'; e.mhit=.9; e.cd=len+.08; e.act={k:'cast',t:0,dur:len}; faceTo(e,t);
+  if(e.scd!=null)e.scd=Math.max(.05,e.scd-len); if(e.rcd!=null)e.rcd-=len;   // 分身のあいだも、大技と瞬間移動の準備は進む
+  addFx({k:'nkran',x:e.x,y:e.y,tx:t.x,ty:t.y,cl,rg:e.rg,src:e,life:len,top:1}); sfx('blink'); sfx('whirl');
+  for(const c of cl) (G.later||(G.later=[])).push({t:c.ht,fn:()=>{
+    if(e.hp<=0) return; let v=c.tg; if(v.dead){v=alive()[0];if(!v)return;c.tg=v;}
+    bossHit(v,atk*pw,e,.3*pw); sfx('slashS'); if(c.i===n-1){G.shake=Math.max(G.shake,.3);sfx('gong');}else G.shake=Math.max(G.shake,.07);
+  }});
+}
 function enemyAct(e,dt){
   const d=E[e.type], rage=1+Math.max(0,G.bt-C.ENRAGE_TIME)/20, sm=(e.slowT>0?e.slowMul:1)*Math.min(2,rage);
   e.cd-=dt*sm; e.retarget-=dt;
@@ -1213,6 +1230,7 @@ function enemyAct(e,dt){
   if(e.cd>0) return;
   e.cd=d.rate;
   const atk=d.atk*rage*(e.amul||1);
+  if(e.type==='nekomaster'&&(e.nkN=(e.nkN||0)+1)%3===2){nkRanbu(e,t,atk);return;}
   if(d.range&&!d.heal){strike(e,t,()=>{if(t.dead)return;if(e.mo==='nk_yubi')for(const sd of [-1,1])addFx({k:'nkbi',x:e.x,y:e.y-.3,x2:t.x,y2:t.y-.2,sd,rg:e.rg,life:.42,top:1});G.shots.push({x:e.x,y:e.y-.25,tid:t.id,tx:t.x,ty:t.y,spd:7,dmg:atk,aoe:0,p:e.mo==='nk_mai'?'nkblade':d.proj||'arrow',rg:e.rg,src:e,foe:true,a:Math.atan2(t.y-e.y,t.x-e.x),spin:0});sfx('shoot');});return;}
   strike(e,t,()=>{
     if(t.dead||dist(e,t)>reach+.6) return;
@@ -2709,6 +2727,7 @@ const NKM={
   nk_yubi:{c:'eye',k:[[0,4],[.12,9],[.22,20],[.36,27],[.43,29],[.62,33],[.98,45]]},
   nk_cast:{c:'cast',k:[[0,0],[.55,13],[1.1,27],[1.52,39],[1.6,41],[1.75,43],[2.15,49]]},
   nk_eye:{c:'eye',k:[[0,0],[.38,6],[.95,20],[1.15,27],[1.22,29],[1.6,34],[2.0,45]]},
+  nk_bun:{c:'eye',k:[[0,3],[.16,8],[.4,14],[1.05,20],[1.2,27],[1.27,29],[1.6,33],[1.95,45]]},
   nk_die:{c:'die',k:[[0,0],[.12,3],[.75,17],[1.0,20],[1.6,36],[1.8,37]]},
   nk_in:{c:'eye',k:[[0,13],[.62,20],[.78,28],[.86,30],[2.5,34],[3.1,45]]}};
 const nkAt=(K,t)=>{if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<K[i][0]){const a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);}return K[K.length-1][1];};
@@ -2773,9 +2792,9 @@ function nkTick(o,dt){
 }
 /* ---- 本体 ---- */
 function drawNeko(o,size,ext){
-  const S=size*u, k=S*1.12/320, x=((ext.x??o.x)+(o.kx||0))*u, foot=((ext.y??o.y)+(o.ky||0))*u+S*.42, t=o.nkI||now, rg=o.rg, al=ext.alpha??1, gl=ext.sil?0:(o.nkG||0);
+  const S=size*u, k=S*1.12/320, x=((ext.x??o.x)+(o.kx||0))*u, foot=((ext.y??o.y)+(o.ky||0))*u+S*.42, t=o.nkI||now, rg=o.rg, gl=ext.sil?0:(o.nkG||0);
   const hov=u*(.05+.13*gl)*(gl)+u*.03*gl*Math.sin(t*3.2), lean=clamp((o.nkV||0)*.11,-.13,.13), body=foot-S*.5, a=o.nk;
-  let c='idle', f=(t*25)%53; if(ext.clip){c=ext.clip;f=ext.f;} else if(a){c=NKM[a.m].c;f=nkAt(NKM[a.m].k,a.t);}
+  let al=ext.alpha??1, c='idle', f=(t*25)%53; if(ext.clip){c=ext.clip;f=ext.f;} else if(a){c=NKM[a.m].c;f=nkAt(NKM[a.m].k,a.t);}
   const h=(o.anim>0&&o.mo==='nk_cast')?clamp(a?a.t/1.5:0,0,1):0, ey=(a&&a.m==='nk_eye')?clamp(a.t/1.1,0,1)*(a.t<1.2?1:0):0;
   if(!ext.sil){
     ellipse(x,foot,S*(.4-.06*gl),S*(.13-.02*gl),`rgba(10,2,18,${(.34-.12*gl)*al+.001})`);
@@ -2789,6 +2808,9 @@ function drawNeko(o,size,ext){
   const fire=fr=>{for(const [fx,fy,z,i] of fl) if((z>0)===fr) nkFlame(fx,fy,u*(.185+.045*z)*(1+.4*h),t,i*2.1,rg,al*(fr?1:.75));};
   fire(false);
   if(gl>.15&&!ext.sil&&al>.3) for(let i=3;i>0;i--){ctx.save();ctx.globalAlpha=.09*gl*(4-i)/2;ctx.translate(x-(o.nkV||0)*u*.09*i,foot-hov);ctx.scale(k,k);nkBlit(ctx,c,f);ctx.restore();}   // 移動の残像
+  if(a&&a.m==='nk_bun'&&!ext.sil){const q=clamp(a.t/.3,0,1), z=Math.sin(q*Math.PI);   // 体がぶれて、いくつもに割れる
+    if(z>0) for(let i=0;i<8;i++){const an=i*.785+a.t*9,R=S*.42*easeOut(q);ctx.save();ctx.globalAlpha=.34*z;ctx.translate(x+Math.cos(an)*R,foot-hov+Math.sin(an)*R*.35);ctx.scale(k,k);nkBlit(ctx,c,f);ctx.restore();}
+    if(o.anim>.25) al*=.62+.12*Math.sin(t*40);}
   ctx.save();ctx.translate(x,foot-hov);ctx.rotate(lean*gl);ctx.scale(k,k);
   if(ext.sil){nkTint(c,f,ext.sil);ctx.globalAlpha=al;nkPut(c);}
   else if(ext.ds>0) nkDissolve(c,f,ext.ds,rg?'#ff7aa8':'#9fd0ff',ext.up);
@@ -2815,7 +2837,7 @@ function nkWarpDraw(f,p){
 }
 /* ---- 分身（まぼろし。当たり判定はない） ---- */
 function nkCloneDraw(f,x,y,p){
-  if(!NA.ready) return; const S=C.BOSS_SIZE*u, k=S*1.12/320, foot=y+S*.42, K=NKM[f.m], t=f.t, fr=nkAt(K.k,t*.95), a=Math.min(1,t/.12)*.62;
+  if(!NA.ready||!G.enemies.some(e=>e.type==='nekomaster'&&e.hp>0)) return; const S=C.BOSS_SIZE*u, k=S*1.12/320, foot=y+S*.42, K=NKM[f.m], t=f.t, fr=nkAt(K.k,t*.95), a=Math.min(1,t/.12)*.62;
   ctx.save();ctx.translate(x,foot);ctx.scale(k*f.s,k);
   if(p>.72) nkDissolve(K.c,fr,(p-.72)/.28,'#ff7aa8'); else{ctx.globalAlpha=a;nkBlit(ctx,K.c,fr);nkTint(K.c,fr,'#ff4f86');ctx.globalAlpha=a*.35;nkPut(K.c);}
   ctx.restore();ctx.globalAlpha=1;
@@ -2853,6 +2875,37 @@ function nkMoonBg(fh){
 function nkBlade(s){ctx.rotate(s.a||0);ctx.globalCompositeOperation='lighter';
   for(const [w,c,a] of [[1,'255,170,50',.55],[.72,'255,220,120',.85],[.42,'255,255,240',1]]){ctx.fillStyle=`rgba(${c},${a})`;ctx.beginPath();ctx.moveTo(-u*.1,-u*.42*w);ctx.quadraticCurveTo(u*.34*w,0,-u*.1,u*.42*w);ctx.quadraticCurveTo(u*.1*w,0,-u*.1,-u*.42*w);ctx.fill();}
   bloom(0,0,u*.5,'255,200,90',.55);}
+
+/* ---- 分身乱舞を描く：本体から飛び出す → 相手を囲んで回る → 一体ずつ斬りぬけて、花びらになる ---- */
+function nkRanbuDraw(f){
+  if(!NA.ready||(f.src&&f.src.hp<=0)) return; const t=f.t, SZ=C.BOSS_SIZE*.7, S=SZ*u, k=S*1.12/320, n=f.cl.length, L=[];
+  for(const c of f.cl){
+    const tg=c.tg; if(!c.p&&!tg.dead){c.lx=tg.x;c.ly=tg.y;} const cx=c.lx??f.tx, cy=(c.ly??f.ty), an=c.an+t*1.5, h=t-c.ht;
+    const rx=cx+Math.cos(an)*1.85, ry=cy+Math.sin(an)*1.2, ring=[clamp(rx,.35,FW-.35),clamp(ry,.9,FH-.5)];
+    const b=.04+c.i*.014, q=clamp((t-b)/.2,0,1), e=1-Math.pow(1-q,3); if(q<=0||h>.3) continue;
+    let X=f.x+(ring[0]-f.x)*e, Y=f.y+(ring[1]-f.y)*e, a=.3+.4*q, dx=cx-X, dy=cy-Y, rot=0, fr=8+((t*30+c.i*5)%6), cp='eye', dash=0;
+    if(h>-.09){   // 斬りぬける
+      if(!c.p){c.p=[ring[0],ring[1]];const D=Math.hypot(cx-ring[0],cy-ring[1])||1;c.d=[(cx-ring[0])/D,(cy-ring[1])/D];}
+      const w=clamp((h+.09)/.2,0,1), z=w*w*(3-2*w); X=c.p[0]+c.d[0]*z*3.1; Y=c.p[1]+c.d[1]*z*2.3; dx=c.d[0]; dy=c.d[1];
+      a=h<.1?1:Math.max(0,1-(h-.1)/.2); cp='atk'; fr=nkL(c.i%2?8:4,c.i%2?25:21,w); dash=1; rot=clamp(c.d[0],-1,1)*.2*(1-w);
+    }
+    L.push({c,X,Y,a,fr,cp,dash,rot,fl:dx<0?1:-1,h});
+  }
+  L.sort((p,q)=>p.Y-q.Y);
+  for(const o of L){
+    const x=o.X*u, y=o.Y*u, foot=y+S*.42, d=o.c.d;
+    if(o.dash) for(let i=5;i>0;i--){ctx.save();ctx.globalAlpha=o.a*.11*(6-i)/2;ctx.translate(x-d[0]*u*.2*i,foot-d[1]*u*.15*i);ctx.rotate(o.rot);ctx.scale(k*o.fl,k);nkBlit(ctx,o.cp,o.fr);ctx.restore();}   // 長く尾を引く残像
+    else ellipse(x,foot,S*.3,S*.09,`rgba(10,2,18,${.2*o.a})`);
+    ctx.save();ctx.translate(x,foot);ctx.rotate(o.rot);ctx.scale(k*o.fl,k);ctx.globalAlpha=o.a;nkBlit(ctx,o.cp,o.fr);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=o.a*(o.dash?.3:.16);nkBlit(ctx,o.cp,o.fr);ctx.restore();ctx.globalAlpha=1;
+    if(!o.dash) nkFlame(x,foot,u*.13,t,o.c.i*1.7,f.rg,o.a);   // 足元の鬼火
+  }
+  for(const c of f.cl){const h=t-c.ht, x=(c.tg.x)*u, y=(c.tg.y-.18)*u; if(!c.d||h<-.02||h>.34) continue;
+    const q=clamp((h+.02)/.36,0,1), A=Math.atan2(c.d[1],c.d[0]), last=c.i===f.cl.length-1;   // 当たった所：光と花びら（線の斬り跡は、重なるとバツに見えるので使わない）
+    ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,u*(.35+.5*q)*(last?1.7:1),f.rg?'255,90,130':'255,205,110',.85*(1-q));if(last)ellipse(x,y+u*.3,u*2*easeOut(q),u*.85*easeOut(q),null,`rgba(${f.rg?'255,90,130':'255,215,130'},${.8*(1-q)})`,Math.max(1,u*.07*(1-q)));ctx.restore();
+    for(let i=0;i<(last?16:7);i++){const B=A+(hash(i,c.i+3)-.5)*(last?6.28:1.7),R=u*(.2+1.1*easeOut(q)*(.4+hash(i,c.i+9)));petal(x+Math.cos(B)*R,y+Math.sin(B)*R+u*.35*q*q,u*(.055+.04*hash(i,c.i)),t*12+i,i%3===0?'#f3c95c':i%3===1?'#d02846':'#ffc6d8',1-q);}
+  }
+}
 function drawEnemy(e){
   const d=E[e.type], size=d.boss?(e.mid?C.MID_SIZE:C.BOSS_SIZE):C.UNIT_SIZE, lift=e.lift||0;
   if(lift>0) ellipse(e.x*u,(e.y+size*.42)*u,u*size*.5/(1+lift*.3),u*size*.16/(1+lift*.3),'rgba(0,0,0,.3)');
@@ -3057,6 +3110,7 @@ function drawFx(top){
         ctx.globalAlpha=1;break;
       case 'bdie': if(f.key==='nekomaster'&&NA.ready)nkDieDraw(f,x,y);else drawBossDie(f,x,y,p); break;
       case 'nkwarp': nkWarpDraw(f,p); break;
+      case 'nkran': nkRanbuDraw(f); break;
       case 'nkclone': nkCloneDraw(f,x,y,p); break;
       case 'nkring': ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const q=clamp(p*1.3-i*.14,0,1);ellipse(x,y,u*4.2*easeOut(q),u*1.7*easeOut(q),null,`rgba(255,60,110,${.8*(1-q)})`,Math.max(1,u*.09*(1-q)));}ctx.restore();break;
       case 'nkbi': {const e=p*p*(3-2*p),i=1-e,X2=f.x2*u,Y2=f.y2*u,cx=(x+X2)/2-(Y2-y)*.5*f.sd,cy=(y+Y2)/2+(X2-x)*.5*f.sd;nkFlame(i*i*x+2*i*e*cx+e*e*X2,i*i*y+2*i*e*cy+e*e*Y2,u*.17,f.t,f.sd*3,f.rg,Math.min(1,(1-p)*5));break;}
