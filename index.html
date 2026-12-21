@@ -2878,15 +2878,15 @@ function nkBlade(s){ctx.rotate(s.a||0);ctx.globalCompositeOperation='lighter';
 
 /* ---- 分身乱舞を描く：本体から飛び出す → 相手を囲んで回る → 一体ずつ斬りぬけて、花びらになる ---- */
 function nkRanbuDraw(f){
-  if(!NA.ready||(f.src&&f.src.hp<=0)) return; const t=f.t, SZ=C.BOSS_SIZE*.7, S=SZ*u, k=S*1.12/320, n=f.cl.length, L=[];
+  if(!NA.ready||(f.src&&f.src.hp<=0)) return; const t=f.t, S=C.BOSS_SIZE*u, k=S*1.12/320, n=f.cl.length, L=[];
   for(const c of f.cl){
     const tg=c.tg; if(!c.p&&!tg.dead){c.lx=tg.x;c.ly=tg.y;} const cx=c.lx??f.tx, cy=(c.ly??f.ty), an=c.an+t*1.5, h=t-c.ht;
-    const rx=cx+Math.cos(an)*1.85, ry=cy+Math.sin(an)*1.2, ring=[clamp(rx,.35,FW-.35),clamp(ry,.9,FH-.5)];
+    const rx=cx+Math.cos(an)*2.35, ry=cy-.15+Math.sin(an)*1.75, ring=[clamp(rx,.5,FW-.5),clamp(ry,.95,FH-.75)];
     const b=.04+c.i*.014, q=clamp((t-b)/.2,0,1), e=1-Math.pow(1-q,3); if(q<=0||h>.3) continue;
     let X=f.x+(ring[0]-f.x)*e, Y=f.y+(ring[1]-f.y)*e, a=.3+.4*q, dx=cx-X, dy=cy-Y, rot=0, fr=8+((t*30+c.i*5)%6), cp='eye', dash=0;
     if(h>-.09){   // 斬りぬける
       if(!c.p){c.p=[ring[0],ring[1]];const D=Math.hypot(cx-ring[0],cy-ring[1])||1;c.d=[(cx-ring[0])/D,(cy-ring[1])/D];}
-      const w=clamp((h+.09)/.2,0,1), z=w*w*(3-2*w); X=c.p[0]+c.d[0]*z*3.1; Y=c.p[1]+c.d[1]*z*2.3; dx=c.d[0]; dy=c.d[1];
+      const w=clamp((h+.09)/.2,0,1), z=w*w*(3-2*w); X=c.p[0]+c.d[0]*z*4; Y=c.p[1]+c.d[1]*z*3; dx=c.d[0]; dy=c.d[1];
       a=h<.1?1:Math.max(0,1-(h-.1)/.2); cp='atk'; fr=nkL(c.i%2?8:4,c.i%2?25:21,w); dash=1; rot=clamp(c.d[0],-1,1)*.2*(1-w);
     }
     L.push({c,X,Y,a,fr,cp,dash,rot,fl:dx<0?1:-1,h});
@@ -2894,11 +2894,11 @@ function nkRanbuDraw(f){
   L.sort((p,q)=>p.Y-q.Y);
   for(const o of L){
     const x=o.X*u, y=o.Y*u, foot=y+S*.42, d=o.c.d;
-    if(o.dash) for(let i=5;i>0;i--){ctx.save();ctx.globalAlpha=o.a*.11*(6-i)/2;ctx.translate(x-d[0]*u*.2*i,foot-d[1]*u*.15*i);ctx.rotate(o.rot);ctx.scale(k*o.fl,k);nkBlit(ctx,o.cp,o.fr);ctx.restore();}   // 長く尾を引く残像
+    if(o.dash) for(let i=5;i>0;i--){ctx.save();ctx.globalAlpha=o.a*.11*(6-i)/2;ctx.translate(x-d[0]*u*.27*i,foot-d[1]*u*.2*i);ctx.rotate(o.rot);ctx.scale(k*o.fl,k);nkBlit(ctx,o.cp,o.fr);ctx.restore();}   // 長く尾を引く残像
     else ellipse(x,foot,S*.3,S*.09,`rgba(10,2,18,${.2*o.a})`);
     ctx.save();ctx.translate(x,foot);ctx.rotate(o.rot);ctx.scale(k*o.fl,k);ctx.globalAlpha=o.a;nkBlit(ctx,o.cp,o.fr);
     ctx.globalCompositeOperation='lighter';ctx.globalAlpha=o.a*(o.dash?.3:.16);nkBlit(ctx,o.cp,o.fr);ctx.restore();ctx.globalAlpha=1;
-    if(!o.dash) nkFlame(x,foot,u*.13,t,o.c.i*1.7,f.rg,o.a);   // 足元の鬼火
+    if(!o.dash) nkFlame(x,foot,u*.17,t,o.c.i*1.7,f.rg,o.a);   // 足元の鬼火
   }
   for(const c of f.cl){const h=t-c.ht, x=(c.tg.x)*u, y=(c.tg.y-.18)*u; if(!c.d||h<-.02||h>.34) continue;
     const q=clamp((h+.02)/.36,0,1), A=Math.atan2(c.d[1],c.d[0]), last=c.i===f.cl.length-1;   // 当たった所：光と花びら（線の斬り跡は、重なるとバツに見えるので使わない）
