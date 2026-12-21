@@ -869,7 +869,7 @@ const BOSS_ATK={   // s＝動き、len＝長さ（秒）、hit＝当たるタイ
   raiju:[{s:'swoop',len:.55,hit:.55},{s:'dive',len:.8,hit:.65},{s:'whip',len:.6,hit:.5}],
   lich:[{s:'cast',len:.6,hit:.6},{s:'roar',len:.7,hit:.55},{s:'blink',len:.7,hit:.6}],
   dking:[{s:'slam',len:.75,hit:.6},{s:'spin',len:.85,hit:.6},{s:'roar',len:.8,hit:.6}],
-  nekomaster:[{s:'cast',len:.6,hit:.6},{s:'blinkcut',len:.6,hit:.6},{s:'spin',len:.7,hit:.55},{s:'flurry',len:.6,hit:.45}],
+  nekomaster:[{s:'nk_mai',len:1.0,hit:.52},{s:'nk_mai',len:1.0,hit:.52},{s:'nk_yubi',len:.85,hit:.42}],
 };
 const ROAM={   // フィールドを動き回るボス（every＝何秒ごと、dur＝移動にかかる秒、k＝dash走る／fly飛ぶ／warp瞬間移動）
   fenrir:{k:'dash',every:[3.8,5.6],dur:.62},
@@ -891,7 +891,8 @@ function roamDest(e){   // 次に向かう場所：仲間の近く（回りこ�
   return [clamp(FW-e.x,r,FW-r),clamp(e.y,.7,FH-r-.1)];
 }
 function roamStart(e,d,sm,dt){   // 動き回りを始めるなら true
-  const rm=ROAM[e.type]; if(!rm||e.anim>0) return false;
+  const rm=ROAM[e.type], nk=e.type==='nekomaster'; if(!rm) return false;
+  if(e.anim>0){if(nk&&e.rcd>0)e.rcd-=dt*sm;return false;}
   if(e.rcd==null) e.rcd=rm.every[0]*(.5+Math.random()*.5);
   e.rcd-=dt*sm;
   if(e.rcd>0||(e.scd!=null&&e.scd<1)) return false;
@@ -899,9 +900,11 @@ function roamStart(e,d,sm,dt){   // 動き回りを始めるなら true
   let x1,y1;
   if(rm.slam){const L=alive(),v=L[rnd(L.length)];x1=clamp(v.x,rad(e),FW-rad(e));y1=clamp(v.y,.7,FH-rad(e)-.1);warnAt(x1,y1,1.25,rm.dur);}   // 仲間めがけて急降下
   else [x1,y1]=roamDest(e);
+  if(nk){x1=clamp(x1,1.35,FW-1.35);y1=clamp(y1,1.1,FH-1.5);}
   faceTo(e,{x:x1,y:y1});
   e.act={k:'roam',m:rm.k,t:0,dur:rm.dur,x0:e.x,y0:e.y,x1,y1,side:Math.random()<.5?1:-1,slam:rm.slam};
-  if(rm.k==='warp'){addFx({k:'poof',x:e.x,y:e.y,life:.5,col:e.type==='lich'?'#9a7bff':'#ffb3e6'});sfx('blink');}
+  if(e.type==='nekomaster'){addFx({k:'nkwarp',x:e.x,y:e.y,x1,y1,s:e.act.side,rg:e.rg,life:rm.dur+.12,top:1});sfx('blink');if(e.rg)addFx({k:'nkclone',x:clamp(FW-x1,.9,FW-.9),y:y1,life:1.5,s:-1,m:'nk_mai',top:1});}
+  else if(rm.k==='warp'){addFx({k:'poof',x:e.x,y:e.y,life:.5,col:e.type==='lich'?'#9a7bff':'#ffb3e6'});sfx('blink');}
   else{addFx({k:'dust',x:e.x,y:e.y+.4,life:.5,big:1});sfx('whirl');}
   return true;
 }
@@ -909,7 +912,7 @@ function roamStep(e,a,dt,atk){
   const p=Math.min(1,a.t/a.dur), ez=p<.5?2*p*p:1-2*(1-p)*(1-p);
   if(a.m==='warp'){
     if(p<.5) e.warpA=1-p*2;
-    else{if(!a.jumped){a.jumped=1;e.x=a.x1;e.y=a.y1;addFx({k:'poof',x:e.x,y:e.y,life:.5,col:e.type==='lich'?'#9a7bff':'#ffb3e6'});}e.warpA=(p-.5)*2;}
+    else{if(!a.jumped){a.jumped=1;e.x=a.x1;e.y=a.y1;e.nkLx=e.x;if(e.type!=='nekomaster')addFx({k:'poof',x:e.x,y:e.y,life:.5,col:e.type==='lich'?'#9a7bff':'#ffb3e6'});}e.warpA=(p-.5)*2;}
   }else{
     const bend=a.m==='dash'?.35:.15, mx=(a.x0+a.x1)/2-(a.y1-a.y0)*bend*a.side, my=(a.y0+a.y1)/2+(a.x1-a.x0)*bend*a.side, it=1-ez;
     e.x=it*it*a.x0+2*it*ez*mx+ez*ez*a.x1; e.y=it*it*a.y0+2*it*ez*my+ez*ez*a.y1;   // 弧をえがいて走る／飛ぶ
@@ -1160,17 +1163,17 @@ function bossSkill(e,d,sm,dt,atk){
       if(e.skn%2){
         let best=L[0],bn=-1; for(const v of L){let n=Math.random()*.3;for(const w of L) if(dist(v,w)<2)n++; if(n>bn){bn=n;best=v;}}
         const x=clamp(best.x,1.1,FW-1.1), y=clamp(best.y,1.2,FH-.9), R=2.0, w=1.6;
-        cast(1.7,'cast'); faceTo(e,best);
+        cast(1.7,'nk_cast'); faceTo(e,best);
         addFx({k:'mandala',x,y,r:R,life:w+.7,hit:w});
         addFx({k:'banner',txt:'猫まんだら',x:FW/2,y:FH*.24,life:1.5,col:'#e6b8ff'}); sfx('magic'); sfx('bell');
         G.later.push({t:w,fn:()=>{if(e.hp<=0)return;hitArea(x,y,R,atk*2.2,e,null,1.6);G.shake=.55;G.flash=Math.max(G.flash,.35);sfx('god');}});
       }else{
         const tg=[...L].sort((p,q)=>maxHp(q)-maxHp(p))[0]; faceTo(e,tg);
-        cast(1.4,'cast');
+        cast(1.4,'nk_eye');
         addFx({k:'lockon',tgt:tg,life:1.15,top:1});
         addFx({k:'banner',txt:'キャッツアイ',x:FW/2,y:FH*.24,life:1.5,col:'#ffd23f'}); sfx('blink');
         G.later.push({t:1.15,fn:()=>{if(e.hp<=0)return;
-          addFx({k:'beam',x:e.x,y:e.y-1.15,x2:tg.x,y2:tg.y-.25,life:.5,top:1});
+          addFx({k:'beam',x:e.x-.06,y:e.y-.9,x2:tg.x,y2:tg.y-.25,life:.5,top:1});
           if(!tg.dead){bossHit(tg,atk*5,e,4);addFx({k:'hit',x:tg.x,y:tg.y-.2,life:.3});}
           G.flash=Math.max(G.flash,.3);G.shake=.4;sfx('gun');sfx('blink');}});
       }
@@ -1210,7 +1213,7 @@ function enemyAct(e,dt){
   if(e.cd>0) return;
   e.cd=d.rate;
   const atk=d.atk*rage*(e.amul||1);
-  if(d.range&&!d.heal){strike(e,t,()=>{if(t.dead)return;G.shots.push({x:e.x,y:e.y-.25,tid:t.id,tx:t.x,ty:t.y,spd:7,dmg:atk,aoe:0,p:d.proj||'arrow',src:e,foe:true,a:Math.atan2(t.y-e.y,t.x-e.x),spin:0});sfx('shoot');});return;}
+  if(d.range&&!d.heal){strike(e,t,()=>{if(t.dead)return;if(e.mo==='nk_yubi')for(const sd of [-1,1])addFx({k:'nkbi',x:e.x,y:e.y-.3,x2:t.x,y2:t.y-.2,sd,rg:e.rg,life:.42,top:1});G.shots.push({x:e.x,y:e.y-.25,tid:t.id,tx:t.x,ty:t.y,spd:7,dmg:atk,aoe:0,p:e.mo==='nk_mai'?'nkblade':d.proj||'arrow',rg:e.rg,src:e,foe:true,a:Math.atan2(t.y-e.y,t.x-e.x),spin:0});sfx('shoot');});return;}
   strike(e,t,()=>{
     if(t.dead||dist(e,t)>reach+.6) return;
     if(e.boss) bossHit(t,atk,e,.3); else hurtAlly(t,atk,e);
@@ -1292,7 +1295,7 @@ function update(dt){
   const decay=Math.exp(-12*dt);
   for(const o of [...G.units,...G.enemies]){
     o.anim=Math.max(0,o.anim-dt);o.hit=Math.max(0,o.hit-dt);o.moving=Math.max(0,o.moving-dt);o.pop=Math.max(0,o.pop-dt);
-    o.kx*=decay;o.ky*=decay;if(o.deathT>0)o.deathT=Math.max(0,o.deathT-dt);
+    if(o.type==='nekomaster'&&typeof nkTick==='function')nkTick(o,dt);o.kx*=decay;o.ky*=decay;if(o.deathT>0)o.deathT=Math.max(0,o.deathT-dt);
   }
   for(const b of G.bench) if(b){b.pop=Math.max(0,b.pop-dt);b.hit=Math.max(0,(b.hit||0)-dt);}
   G.flash=Math.max(0,G.flash-dt); G.shake=Math.max(0,G.shake-dt);
@@ -1307,7 +1310,7 @@ function update(dt){
   separate();
   for(const e of G.enemies) if(e.hp<=0&&!e.gone){
     e.gone=1;G.shard+=E[e.type].reward;while(G.shard>=C.SHARDS_PER_CORE){G.shard-=C.SHARDS_PER_CORE;G.money++;addFx({k:'num',x:e.x,y:e.y-.85,txt:'+1コア',col:'#7fe0ff',life:1.1});G.events.push({t:'core'});}G.kills++;sfx('edie');
-    addFx(e.boss?{k:'bdie',key:e.type,x:e.x,y:e.y,face:e.face,mid:e.mid,st:BOSS_DIE[e.type]||'topple',life:e.mid?1.5:2.1}:enemyDieFx(e));
+    addFx(e.boss?{k:'bdie',key:e.type,x:e.x,y:e.y,face:e.face,mid:e.mid,st:BOSS_DIE[e.type]||'topple',life:e.mid?1.5:e.type==='nekomaster'?3.4:2.1}:enemyDieFx(e));
     if(e.boss){G.shake=.6;G.flash=.18;addFx({k:'quake',x:e.x,y:e.y+.3,r:2,life:.8});}
   }
   G.enemies=G.enemies.filter(e=>!e.gone);
@@ -1945,6 +1948,7 @@ const setMsg=t=>{const m=$('msg');if(!m)return;m.textContent=t;clearTimeout(msgT
 const preview=w=>{if(isMidWave(w))return '歴代のボスたち（中ボス）';if(isBossWave(w))return `ボス「${E[stageDef().boss].name}」`;const d=waveDef(w);return waveFoes(w).map(k=>`${E[k].name}×${d[k]}`).join('・');};
 function enterBattle(){
   if(!SPR_DONE){waitSheets(enterBattle);return;}
+  nkLoad(!!(stageDef()&&stageDef().boss==='nekomaster'));
   speed=1; drag=null; show('battle'); resize();
   setMsg(G.wave===1&&!G.units.length?'まずは「召喚」→ 手持ちのキャラを下のエリアへドラッグ！':`WAVE ${G.wave} の敵：${preview(G.wave)}`);
 }
@@ -2056,6 +2060,7 @@ function viewOf(o,key,ext){
   o.view=v; return v;
 }
 function drawChar(o,key,size,ext={}){
+  if(key==='nekomaster'&&NA.ready) return drawNeko(o,size,ext);
   const hero=!!M[key], view=viewOf(o,key,ext);
   let dk=view==='front'?(hero?key+'_f':key):view==='back'?key:key+'_s';
   if(!FRM[dk]) dk=hero&&FRM[key+'_f']&&view!=='back'?key+'_f':key;
@@ -2693,6 +2698,161 @@ function drawEnemyDie(f,x,y,p){
     const sx=x+(hash(j,f.y*7.3)-.5)*S*.62, y0=foot-dh*.78*(1-hy), yy=Math.min(foot,y0+(foot-y0)*q*q+u*.05*q), r=u*(.014+.016*hash(j,5));
     ctx.fillStyle=`rgba(${j%4?'44,30,50':'150,110,120'},${.75*(1-q)})`;ctx.beginPath();ctx.ellipse(sx,yy,r*.8,r*1.3,0,0,7);ctx.fill();}
 }
+/* ===== ねこますたー：動画から切り出したなめらかな動き =====
+   nk_idle（構え・くり返し）／nk_atk（扇の舞）／nk_cast（猫まんだら）／nk_eye（キャッツアイ・指さし）／nk_die（倒れる）
+   m：w,h＝1コマの大きさ、c＝横に並ぶ数、ax,ay＝足元の位置、n＝コマ数。立ち姿の高さは320 */
+const NA={img:{},ready:false,m:{idle:{n:53,w:337,h:331,c:12,ax:152.2,ay:327.9},atk:{n:40,w:560,h:344,c:7,ax:278.2,ay:337.9},
+  cast:{n:50,w:408,h:470,c:10,ax:192.2,ay:463.9},eye:{n:46,w:397,h:344,c:10,ax:178.2,ay:323.9},die:{n:38,w:395,h:362,c:10,ax:173.2,ay:337.9}}};
+/* 動き：[秒, コマ番号] を結んだ時間割。atk は回りながらの一撃、cast は1.6秒、eye は1.15秒で技が当たる */
+const NKM={
+  nk_mai:{c:'atk',k:[[0,0],[.10,3],[.52,23],[.80,28],[1.22,39]]},
+  nk_yubi:{c:'eye',k:[[0,4],[.12,9],[.22,20],[.36,27],[.43,29],[.62,33],[.98,45]]},
+  nk_cast:{c:'cast',k:[[0,0],[.55,13],[1.1,27],[1.52,39],[1.6,41],[1.75,43],[2.15,49]]},
+  nk_eye:{c:'eye',k:[[0,0],[.38,6],[.95,20],[1.15,27],[1.22,29],[1.6,34],[2.0,45]]},
+  nk_die:{c:'die',k:[[0,0],[.12,3],[.75,17],[1.0,20],[1.6,36],[1.8,37]]},
+  nk_in:{c:'eye',k:[[0,13],[.62,20],[.78,28],[.86,30],[2.5,34],[3.1,45]]}};
+const nkAt=(K,t)=>{if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<K[i][0]){const a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);}return K[K.length-1][1];};
+const nkLen=K=>K[K.length-1][0];
+function nkLoad(on){   // 裏ステージに入ったときだけ読みこみ、ほかのステージでは手放す
+  if(!on){if(NA.load){NA.load=0;NA.ready=false;NA.img={};}return;}
+  if(NA.load||!SPR_RAW.nk_idle) return; const id=NA.load=Math.random();
+  Promise.all(Object.keys(NA.m).map(k=>new Promise((res,rej)=>{const im=new Image();im.decoding='async';im.onload=()=>res([k,im]);im.onerror=rej;im.src=SPR_RAW['nk_'+k];})
+    .then(async r=>{try{await r[1].decode();}catch(e){}return r;})))
+    .then(L=>{if(NA.load!==id)return;for(const [k,im] of L)NA.img[k]=im;NA.ready=true;}).catch(()=>{if(NA.load===id)NA.load=0;});
+}
+/* 1コマ描く（足元が原点）。f が小数なら前後のコマを混ぜて、さらになめらかに */
+function nkBlit(g,c,f,mix){
+  const m=NA.m[c], im=NA.img[c]; if(!im) return; const i=Math.min(m.n-1,Math.floor(f)), one=j=>g.drawImage(im,(j%m.c)*m.w+.5,Math.floor(j/m.c)*m.h+.5,m.w-1,m.h-1,-m.ax+.5,-m.ay+.5,m.w-1,m.h-1);
+  one(i); const q=f-i; if(mix&&q>.12){const j=c==='idle'?(i+1)%m.n:Math.min(m.n-1,i+1),a=g.globalAlpha;g.globalAlpha=a*q;one(j);g.globalAlpha=a;}
+}
+let NCV=null;
+function nkTint(c,f,col,mode){   // 色をかぶせた絵（白い光・影・残像・灰になる途中）を別の画用紙に作る
+  const m=NA.m[c]; if(!NCV)NCV=document.createElement('canvas'); if(NCV.width<m.w||NCV.height<m.h){NCV.width=Math.max(NCV.width,m.w);NCV.height=Math.max(NCV.height,m.h);}
+  const g=NCV.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,NCV.width,NCV.height);
+  g.setTransform(1,0,0,1,m.ax,m.ay);nkBlit(g,c,f);g.setTransform(1,0,0,1,0,0);
+  if(col){g.globalCompositeOperation=mode||'source-in';g.fillStyle=col;g.fillRect(0,0,m.w,m.h);}
+  return g;
+}
+const nkPut=(c)=>{const m=NA.m[c];ctx.drawImage(NCV,0,0,m.w,m.h,-m.ax,-m.ay,m.w,m.h);};
+const NKE={};
+function nkRim(i,col){   // 崩れぎわで光るふち
+  const k=i+col; if(NKE[k]) return NKE[k]; const s=dissMask(i).edge, c=document.createElement('canvas');c.width=c.height=s.width;const g=c.getContext('2d');
+  g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return NKE[k]=c;
+}
+function nkDissolve(c,f,ds,col,up){   // ds 0→1 で消える。up：足元のほうから消える
+  const m=NA.m[c], g=nkTint(c,f), i=Math.min(DISS_N-1,Math.round(ds*(DISS_N-1))), mk=dissMask(i);
+  const put=im=>{if(up){g.save();g.translate(0,m.h);g.scale(1,-1);g.drawImage(im,0,0,m.w,m.h);g.restore();}else g.drawImage(im,0,0,m.w,m.h);};
+  if(ds>0){g.globalCompositeOperation='source-atop';put(nkRim(i,col));}
+  g.globalCompositeOperation='destination-in';put(mk.keep);nkPut(c);
+}
+
+/* ---- 鬼火 ---- */
+const NKC=[['34,84,235','96,190,255','238,250,255'],['176,8,70','255,72,120','255,236,226']];   // ふだんは青、紅月では紅
+function nkFlame(x,y,s,t,sd,rg,a){
+  const C0=NKC[rg?1:0]; if(a<=0) return; ctx.save();bloom(x,y-s*.35,s*2.5,C0[0],.5*a);ctx.globalCompositeOperation='lighter';bloom(x,y-s*.2,s*1.7,C0[0],.45*a);ctx.globalCompositeOperation='source-over';
+  ctx.translate(x,y);
+  for(const [z,c,al] of [[1,C0[0],.78],[.7,C0[1],.9],[.4,C0[2],1]]){
+    const w=s*z*(1+.08*Math.sin(t*17+sd*3)), h=s*z*(1.95+.32*Math.sin(t*13+sd)+.16*Math.sin(t*29+sd*2)), sw=s*z*(.45*Math.sin(t*7+sd*1.7)+.2*Math.sin(t*19+sd)), l1=h*(.62+.14*Math.sin(t*15+sd*4)), l2=h*(.5+.16*Math.sin(t*18+sd*5));
+    ctx.fillStyle=`rgba(${c},${al*a})`;ctx.beginPath();ctx.moveTo(0,w*.62);   // 三つに分かれてゆらぐ炎
+    ctx.bezierCurveTo(-w*.9,w*.58,-w*1.02,-w*.1,-w*.66+sw*.4,-l1);ctx.quadraticCurveTo(-w*.42,-l1*.42,-w*.3,-l1*.5);ctx.quadraticCurveTo(-w*.3,-h*.72,sw,-h);
+    ctx.quadraticCurveTo(w*.12,-h*.62,w*.34,-l2*.52);ctx.quadraticCurveTo(w*.5,-l2*.5,w*.7+sw*.4,-l2);ctx.bezierCurveTo(w*.98,-w*.1,w*.86,w*.56,0,w*.62);ctx.fill();}
+  ctx.restore();
+}
+/* ---- 動きの進行（毎コマ update から呼ぶ） ---- */
+function nkTick(o,dt){
+  o.nkI=(o.nkI||0)+dt;
+  if(o.anim>(o.nkP||0)+1e-6&&NKM[o.mo]){o.nk={m:o.mo,t:0};o.nkX=.1;}   // 新しい技が始まった
+  o.nkP=o.anim;
+  if(o.nk){o.nk.t+=dt;if(o.nk.t>=nkLen(NKM[o.nk.m].k)){o.nk=null;o.nkX=.1;}}
+  o.nkX=Math.max(0,(o.nkX||0)-dt);
+  const mv=o.moving>0||(o.act&&o.act.k==='roam')?1:0; o.nkG=(o.nkG||0)+(mv-(o.nkG||0))*Math.min(1,dt*6);
+  const vx=o.nkLx==null?0:(o.x-o.nkLx)/Math.max(dt,.001); o.nkLx=o.x; if(Math.abs(vx)<4) o.nkV=(o.nkV||0)+(clamp(vx,-1.2,1.2)-(o.nkV||0))*Math.min(1,dt*5);
+  if(G.phase==='battle'&&!o.rg&&o.hp>0&&o.hp<o.max*.5){   // 残り半分：紅月（見た目だけ。強さは変わらない）
+    o.rg=1;G.flash=Math.max(G.flash,.3);G.shake=.6;addFx({k:'banner',txt:'紅月',x:FW/2,y:FH*.24,life:1.8,col:'#ff5a7a'});addFx({k:'nkring',x:o.x,y:o.y+.5,life:.9});sfx('gong');sfx('god');
+    for(const s of [-1,1]) addFx({k:'nkclone',x:FW/2+s*FW*.27,y:clamp(o.y+.35,1.6,FH-1.2),life:1.6,s,m:'nk_mai',top:1});}
+}
+/* ---- 本体 ---- */
+function drawNeko(o,size,ext){
+  const S=size*u, k=S*1.12/320, x=((ext.x??o.x)+(o.kx||0))*u, foot=((ext.y??o.y)+(o.ky||0))*u+S*.42, t=o.nkI||now, rg=o.rg, al=ext.alpha??1, gl=ext.sil?0:(o.nkG||0);
+  const hov=u*(.05+.13*gl)*(gl)+u*.03*gl*Math.sin(t*3.2), lean=clamp((o.nkV||0)*.11,-.13,.13), body=foot-S*.5, a=o.nk;
+  let c='idle', f=(t*25)%53; if(ext.clip){c=ext.clip;f=ext.f;} else if(a){c=NKM[a.m].c;f=nkAt(NKM[a.m].k,a.t);}
+  const h=(o.anim>0&&o.mo==='nk_cast')?clamp(a?a.t/1.5:0,0,1):0, ey=(a&&a.m==='nk_eye')?clamp(a.t/1.1,0,1)*(a.t<1.2?1:0):0;
+  if(!ext.sil){
+    ellipse(x,foot,S*(.4-.06*gl),S*(.13-.02*gl),`rgba(10,2,18,${(.34-.12*gl)*al+.001})`);
+    if(ext.status) ellipse(x,foot,S*.42,S*.14,null,ext.status,Math.max(2,u*.06));
+    if(h>0){ctx.save();ctx.globalCompositeOperation='lighter';ellipse(x,foot,S*(.35+.35*h),S*(.12+.12*h),null,`rgba(255,215,120,${.7*h})`,Math.max(1.5,u*.035));bloom(x,foot,S*.8*h,'255,190,90',.5*h);ctx.restore();}
+  }
+  // まわる鬼火：体のうしろ → 本体 → 体の前。大技では広がって高く、キャッツアイでは目へ集まる
+  const nF=ext.sil||ext.nofire?0:5, fl=[];
+  for(let i=0;i<nF;i++){const an=t*(1.15+1.6*h)+i*1.2566, R=S*(.62+.28*h)*(1-.72*ey), yy=body-S*(.02+.22*h+.3*ey)+Math.sin(an)*R*.3+Math.sin(t*2+i*2)*u*.05;
+    fl.push([x+Math.cos(an)*R,yy,Math.sin(an),i]);}
+  const fire=fr=>{for(const [fx,fy,z,i] of fl) if((z>0)===fr) nkFlame(fx,fy,u*(.185+.045*z)*(1+.4*h),t,i*2.1,rg,al*(fr?1:.75));};
+  fire(false);
+  if(gl>.15&&!ext.sil&&al>.3) for(let i=3;i>0;i--){ctx.save();ctx.globalAlpha=.09*gl*(4-i)/2;ctx.translate(x-(o.nkV||0)*u*.09*i,foot-hov);ctx.scale(k,k);nkBlit(ctx,c,f);ctx.restore();}   // 移動の残像
+  ctx.save();ctx.translate(x,foot-hov);ctx.rotate(lean*gl);ctx.scale(k,k);
+  if(ext.sil){nkTint(c,f,ext.sil);ctx.globalAlpha=al;nkPut(c);}
+  else if(ext.ds>0) nkDissolve(c,f,ext.ds,rg?'#ff7aa8':'#9fd0ff',ext.up);
+  else{
+    ctx.globalAlpha=Math.max(0,al);nkBlit(ctx,c,f,c==='idle'||(a&&a.t>.6));
+    if(o.nkX>0&&o.nkL&&al>.9){ctx.globalAlpha=o.nkX/.1;nkBlit(ctx,o.nkL[0],o.nkL[1]);}   // 動きの切りかわりを、すっとつなぐ
+    if(o.hit>.09){nkTint(c,f,'#fff4e0');ctx.globalAlpha=al*.24*Math.min(1,(o.hit-.09)/.05);nkPut(c);}
+  }
+  ctx.restore();ctx.globalAlpha=1;
+  if(!(o.nkX>0)&&!ext.clip) o.nkL=[c,f];
+  if(h>0) for(let i=0;i<16;i++){const q=(t*(.55+.4*hash(i,61))+hash(i,62))%1,an=i*2.4+t*2.2,R=S*(.25+.5*hash(i,63))*(1-.3*q);   // 術の風に巻かれる花びら
+    petal(x+Math.cos(an)*R,foot-q*S*1.5+Math.sin(an)*R*.25,u*(.05+.03*hash(i,64)),t*5+i,i%3?'#ffc2d6':'#e8334f',h*Math.sin(q*Math.PI));}
+  if(ey>.55){const q=(ey-.55)/.45,Y=foot-S*.83;ctx.save();ctx.globalCompositeOperation='lighter';flare(x-S*.03,Y,S*(.4+.9*q),rg?'255,90,120':'255,205,80',q);ctx.restore();}
+  fire(true);
+  return {px:x,foot,top:foot-S*1.2};
+}
+/* ---- 瞬間移動：花びらになって、鬼火に導かれて流れていく ---- */
+function nkWarpDraw(f,p){
+  const x0=f.x*u,y0=(f.y+.1)*u,x1=f.x1*u,y1=(f.y1+.1)*u, dx=x1-x0,dy=y1-y0, cx=(x0+x1)/2-dy*.35*f.s, cy=(y0+y1)/2+dx*.35*f.s-u*.6;
+  const at=q=>{const i=1-q;return [i*i*x0+2*i*q*cx+q*q*x1,i*i*y0+2*i*q*cy+q*q*y1];};
+  for(let i=0;i<44;i++){const d=hash(i,71)*.32, q=clamp((p-d)/(1-.32),0,1), e=q*q*(3-2*q); if(q<=0||q>=1) continue; const [X,Y]=at(e), sp=Math.sin(q*Math.PI);
+    petal(X+(hash(i,72)-.5)*u*(1.5-.7*sp),Y+(hash(i,73)-.5)*u*(1.9-1.2*sp),u*(.06+.05*hash(i,74)),f.t*9+i,i%4===0?'#f3c95c':i%4===1?'#c91f3e':'#ffc6d8',Math.min(1,sp*2));}
+  for(let j=0;j<3;j++){const q=clamp(p*1.12-j*.05,0,1), e=q*q*(3-2*q); if(q<=.02||q>=.98) continue; const [X,Y]=at(e); nkFlame(X,Y+(j-1)*u*.16,u*(.2-.04*j),f.t,j*2,f.rg,Math.sin(q*Math.PI));}
+}
+/* ---- 分身（まぼろし。当たり判定はない） ---- */
+function nkCloneDraw(f,x,y,p){
+  if(!NA.ready) return; const S=C.BOSS_SIZE*u, k=S*1.12/320, foot=y+S*.42, K=NKM[f.m], t=f.t, fr=nkAt(K.k,t*.95), a=Math.min(1,t/.12)*.62;
+  ctx.save();ctx.translate(x,foot);ctx.scale(k*f.s,k);
+  if(p>.72) nkDissolve(K.c,fr,(p-.72)/.28,'#ff7aa8'); else{ctx.globalAlpha=a;nkBlit(ctx,K.c,fr);nkTint(K.c,fr,'#ff4f86');ctx.globalAlpha=a*.35;nkPut(K.c);}
+  ctx.restore();ctx.globalAlpha=1;
+}
+/* ---- 倒れるところ：扇が落ち、ひざをつき、鬼火と花びらになって消える ---- */
+function nkDieDraw(f,x,y){
+  const S=C.BOSS_SIZE*u, k=S*1.12/320, foot=y+S*.42, t=f.t, fr=nkAt(NKM.nk_die.k,t), ds=clamp((t-2.0)/1.15,0,1), rg=1, sh=t<.25?Math.sin(t*150)*u*.05*(1-t/.25):0;
+  if(!f.o1){f.o1=1;sfx('gong');} if(t>.55&&!f.o2){f.o2=1;sfx('thud');} if(t>1.3&&!f.o3){f.o3=1;addFx({k:'dust',x:f.x,y:f.y+.5,life:.6,big:1});} if(t>2.0&&!f.o4){f.o4=1;sfx('bell');}
+  ellipse(x,foot,S*.45,S*.14,`rgba(10,2,18,${.34*(1-ds)+.001})`);
+  if(t>1.7) for(let i=0;i<7;i++){const q=clamp((t-1.7)/.5,0,1)*(1-clamp((t-2.8)/.4,0,1)); if(q>0) nkFlame(x+(i-3)*S*.14+Math.sin(i*5)*u*.06,foot-u*.1*hash(i,82),u*(.17+.2*hash(i,81))*q,t,i*1.9,0,q*.92);}
+  ctx.save();ctx.translate(x+sh,foot);ctx.scale(k,k);
+  if(ds>0) nkDissolve('die',fr,ds,'#a8d8ff',true); else{nkBlit(ctx,'die',fr,t>.2);if(t<.18){nkTint('die',fr,'#ffffff');ctx.globalAlpha=1-t/.18;nkPut('die');}}
+  ctx.restore();ctx.globalAlpha=1;
+  if(ds>0) for(let i=0;i<48;i++){const d=hash(i,91)*.55, q=(t-2.0-d)/1.15; if(q<=0||q>=1) continue; const e=easeOut(q);   // 花びらと金の粉が夜空へのぼる
+    const X=x+(hash(i,92)-.5)*S*.95+Math.sin(t*2.4+i)*u*.25*q, Y=foot-hash(i,93)*S*.6-e*u*(1.6+2.2*hash(i,94));
+    if(i%3) petal(X,Y,u*(.055+.05*hash(i,95)),t*4+i,i%3===1?'#ffc6d8':'#d02846',1-q); else{ctx.save();ctx.globalCompositeOperation='lighter';bloom(X,Y,u*.13,'255,214,120',1-q);ctx.restore();}}
+}
+/* ---- 紅月：背景が紅く沈み、大きな紅い月がのぼる ---- */
+function nkMoonBg(fh){
+  const n=G.enemies.find(e=>e.type==='nekomaster'&&e.rg&&e.hp>0); G.nkR=(G.nkR||0)+((n?1:0)-(G.nkR||0))*.035; const r=G.nkR; if(r<.01) return;
+  ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=`rgba(120,20,60,${.62*r})`;ctx.fillRect(0,0,W,fh);ctx.restore();
+  const R=u*1.7, mx=W*.5, my=u*(-1.6+1.75*r), pl=.5+.5*Math.sin(now*1.4);   // 奥の壁の上に、大きな月の下半分がのぞく
+  ctx.save();ctx.globalCompositeOperation='lighter';glow(mx,my,R*(2.2+.08*pl),'255,50,70',.42*r);
+  const lg=ctx.createLinearGradient(0,my,0,fh*.95);lg.addColorStop(0,`rgba(255,60,80,${.24*r})`);lg.addColorStop(1,'rgba(255,60,80,0)');ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(mx-R*.8,my);ctx.lineTo(mx+R*.8,my);ctx.lineTo(mx+R*1.7,fh*.95);ctx.lineTo(mx-R*1.7,fh*.95);ctx.fill();ctx.restore();
+  ctx.save();ctx.globalAlpha=.94*r;ctx.beginPath();ctx.arc(mx,my,R,0,7);ctx.clip();
+  const mg=ctx.createRadialGradient(mx,my+R*.1,R*.1,mx,my,R);mg.addColorStop(0,'#e4694f');mg.addColorStop(.55,'#cc3a38');mg.addColorStop(.88,'#a3162a');mg.addColorStop(.97,'#d8453f');mg.addColorStop(1,'#7a0c20');ctx.fillStyle=mg;ctx.fillRect(mx-R,my-R,R*2,R*2);
+  for(const [dx,dy,rx,ry,ro] of [[-.42,.3,.3,.17,.4],[.12,.56,.36,.13,-.2],[.5,.2,.2,.26,.3],[-.1,.12,.2,.12,.8],[-.62,.62,.16,.09,.2]]){const ex=mx+dx*R,ey=my+dy*R,q=ctx.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'rgba(96,4,24,.5)');q.addColorStop(.6,'rgba(96,4,24,.28)');q.addColorStop(1,'rgba(96,4,24,0)');
+    ctx.save();ctx.translate(ex,ey);ctx.rotate(ro);ctx.scale(rx*R*1.3,ry*R*1.3);ctx.fillStyle=q;ctx.beginPath();ctx.arc(0,0,1,0,7);ctx.fill();ctx.restore();}
+  ctx.restore();
+  for(let i=0;i<3;i++){const cx=((hash(i,56)*1.6-.3)*W+now*u*.12*(i+1))%(W*1.6)-W*.3, cy=my+R*(.42+.26*i);   // 月にかかる薄い雲
+    const cg=ctx.createRadialGradient(0,0,0,0,0,1);cg.addColorStop(0,`rgba(46,4,24,${.6*r})`);cg.addColorStop(1,'rgba(46,4,24,0)');ctx.save();ctx.translate(cx,cy);ctx.scale(u*1.7,u*.17);ctx.fillStyle=cg;ctx.beginPath();ctx.arc(0,0,1,0,7);ctx.fill();ctx.restore();}
+  for(let i=0;i<20;i++){const q=(now*(.06+.05*hash(i,51))+hash(i,52))%1; petal((hash(i,53)*W+Math.sin(now+i)*u*.5+q*u*2)%W,q*fh,u*(.05+.04*hash(i,54)),now*2+i,i%2?'#b3183a':'#ff9ab4',.55*r*Math.sin(q*Math.PI));}
+}
+/* ---- 飛び道具：扇の舞は金の三日月、指さしは鬼火 ---- */
+function nkBlade(s){ctx.rotate(s.a||0);ctx.globalCompositeOperation='lighter';
+  for(const [w,c,a] of [[1,'255,170,50',.55],[.72,'255,220,120',.85],[.42,'255,255,240',1]]){ctx.fillStyle=`rgba(${c},${a})`;ctx.beginPath();ctx.moveTo(-u*.1,-u*.42*w);ctx.quadraticCurveTo(u*.34*w,0,-u*.1,u*.42*w);ctx.quadraticCurveTo(u*.1*w,0,-u*.1,-u*.42*w);ctx.fill();}
+  bloom(0,0,u*.5,'255,200,90',.55);}
 function drawEnemy(e){
   const d=E[e.type], size=d.boss?(e.mid?C.MID_SIZE:C.BOSS_SIZE):C.UNIT_SIZE, lift=e.lift||0;
   if(lift>0) ellipse(e.x*u,(e.y+size*.42)*u,u*size*.5/(1+lift*.3),u*size*.16/(1+lift*.3),'rgba(0,0,0,.3)');
@@ -2705,6 +2865,7 @@ function drawBg(){
   if(img){const s=Math.max(W/img.width,fh/img.height),w=img.width*s,h=img.height*s;ctx.drawImage(img,(W-w)/2,(fh-h)/2,w,h);}
   else{ctx.fillStyle='#8fd16a';ctx.fillRect(0,0,W,fh);}
   const st=st0; if(st.tint&&!own){ctx.save();ctx.globalCompositeOperation=st.mode||'multiply';ctx.fillStyle=st.tint;ctx.fillRect(0,0,W,fh);ctx.restore();}   // 専用の背景があれば色はかけない
+  nkMoonBg(fh);
 }
 function drawPrepLayer(){
   const y0=DEPLOY_TOP*u, h=(FH-DEPLOY_TOP)*u;
@@ -2748,7 +2909,7 @@ function drawBench(){
     }
   }
 }
-const SHOT_COL={onibi:'120,170,255',water:'140,210,255',fire:'255,150,60',arrow:'255,240,200',bolt:'255,250,220',thorn:'200,255,120',star:'255,220,90',snow:'170,230,255',spore:'200,120,255',note:'255,170,60',galaxy:'170,140,255',holy:'255,245,170',curse:'200,110,255'};
+const SHOT_COL={nkblade:'255,205,100',onibi:'120,170,255',water:'140,210,255',fire:'255,150,60',arrow:'255,240,200',bolt:'255,250,220',thorn:'200,255,120',star:'255,220,90',snow:'170,230,255',spore:'200,120,255',note:'255,170,60',galaxy:'170,140,255',holy:'255,245,170',curse:'200,110,255'};
 function glow(x,y,R,col,a){
   const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
@@ -2784,7 +2945,8 @@ function drawShots(){
       case 'galaxy': ctx.rotate(s.spin);ellipse(0,0,u*.16,u*.16,'rgba(150,120,255,.6)');ellipse(0,0,u*.1,u*.1,'#e4dbff');text('★',0,0,u*.18,'#ffe066',null);break;
       case 'holy': ctx.rotate(s.spin);ctx.fillStyle='#fffbe0';ctx.fillRect(-u*.07,-u*.07,u*.14,u*.14);ctx.fillStyle='#ffe066';ctx.fillRect(-u*.035,-u*.035,u*.07,u*.07);break;
       case 'curse': ctx.rotate(s.spin);ellipse(0,0,u*.13,u*.13,'rgba(140,50,210,.85)','#3a1a50',2);ellipse(0,0,u*.06,u*.06,'#f1ddff');break;
-      case 'onibi': ctx.rotate(s.spin*.3);ellipse(0,0,u*.11,u*.13,'rgba(110,160,255,.85)');ellipse(0,u*.02,u*.06,u*.07,'#e6f0ff');break;
+      case 'onibi': ctx.rotate(Math.atan2(-Math.cos(s.a),Math.sin(s.a)));nkFlame(0,0,u*.2,now,s.x,s.rg,1);break;
+      case 'nkblade': nkBlade(s);break;
       case 'water': ellipse(0,0,u*.09,u*.07,'#7fd0ff','#2a5a8a',2);ellipse(-u*.025,-u*.02,u*.03,u*.025,'#ffffff');break;
       case 'fire': ctx.rotate(s.spin);ellipse(0,0,u*.1,u*.1,'#ff7a2a','#7a2a10',2);ellipse(0,0,u*.055,u*.055,'#ffd65a');break;
       default: ctx.rotate(s.spin);ellipse(0,0,u*.08,u*.08,'#7be38b','#3a2a4a',2);
@@ -2893,7 +3055,11 @@ function drawFx(top){
         ctx.globalAlpha=1-p;
         for(let k=0;k<8;k++){const a=k*.785+f.x,r=u*(.1+.5*p),s=u*.11*(1-p);ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,s*.6,0,7);ctx.fill();}
         ctx.globalAlpha=1;break;
-      case 'bdie': drawBossDie(f,x,y,p); break;
+      case 'bdie': if(f.key==='nekomaster'&&NA.ready)nkDieDraw(f,x,y);else drawBossDie(f,x,y,p); break;
+      case 'nkwarp': nkWarpDraw(f,p); break;
+      case 'nkclone': nkCloneDraw(f,x,y,p); break;
+      case 'nkring': ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const q=clamp(p*1.3-i*.14,0,1);ellipse(x,y,u*4.2*easeOut(q),u*1.7*easeOut(q),null,`rgba(255,60,110,${.8*(1-q)})`,Math.max(1,u*.09*(1-q)));}ctx.restore();break;
+      case 'nkbi': {const e=p*p*(3-2*p),i=1-e,X2=f.x2*u,Y2=f.y2*u,cx=(x+X2)/2-(Y2-y)*.5*f.sd,cy=(y+Y2)/2+(X2-x)*.5*f.sd;nkFlame(i*i*x+2*i*e*cx+e*e*X2,i*i*y+2*i*e*cy+e*e*Y2,u*.17,f.t,f.sd*3,f.rg,Math.min(1,(1-p)*5));break;}
       case 'die': drawEnemyDie(f,x,y,p); break;
       case 'merge':
         ctx.save();ctx.globalCompositeOperation='lighter';glow(x,y,u*(.3+.6*p),'255,215,80',.6*(1-p));ctx.restore();
@@ -3266,6 +3432,9 @@ const nkMix=(c1,c2,k)=>c1.map((v,i)=>Math.round(nkL(v,c2[i],k))).join(',');
 try{document.fonts&&document.fonts.load('40px NekoFude','灯は消え');}catch(e){}
 
 function nekoIntroNew(){return {t:-.9,dur:NK.dur,neko:2,t0:null};}
+/* 前奏だけの音量の持ち上げ（dB）。無音の「間」のあいだに元へもどすので、一撃目からはそのまま */
+const NK_UP=[[0,11],[3,9],[6,6.5],[9.45,4],[9.8,4],[10.3,0]];
+function nkUp(t){let r=NK_UP[0][1];for(let i=0;i<NK_UP.length-1;i++){const [a,x]=NK_UP[i],[b,y]=NK_UP[i+1];if(t>=b)r=y;else if(t>=a){r=nkL(x,y,(t-a)/(b-a));break;}}return Math.pow(10,r/20);}
 /* 曲を off 秒の位置から、delay 秒後に鳴らす（まだ読みこめていなければ、読みこめた時点で introTickNeko が鳴らす） */
 function nekoMusStart(off,delay){
   const c=AU.ctx, k='nekomaster', I=G.intro; if(!c||!I) return;
@@ -3273,7 +3442,8 @@ function nekoMusStart(off,delay){
   if(!BB.buf[k]){BB.want=null;musLoad(k);return;}
   const m=MUSIC[k], buf=BB.buf[k], s=c.createBufferSource(), bus=busNew(), t=c.currentTime+.03+(delay||0);
   s.buffer=buf; s.loop=true; s.loopStart=m.ls; s.loopEnd=Math.min(m.le,buf.duration);
-  s.connect(bus.gi); s.start(t,off); sCurve(bus.gi,.0001,m.v||.62,t,.06);
+  const v=m.v||.62; s.connect(bus.gi); s.start(t,off); sCurve(bus.gi,.0001,v*nkUp(off),t,.06);
+  for(const [a] of NK_UP) if(a>off+.1) try{bus.gi.gain.exponentialRampToValueAtTime(v*nkUp(a),t+a-off);}catch(e){}
   BB.cur={k,bus,src:s}; BB.want=k; I.t0=t-off;
 }
 function introTickNeko(dt){
@@ -3286,7 +3456,8 @@ function introTickNeko(dt){
   if(cr(NK.hit)){G.shake=1.1;G.flash=Math.max(G.flash,.12);play('gong');for(const e of G.enemies)if(e.boss)addFx({k:'quake',x:e.x,y:e.y+.3,r:2.6,life:.9});}
   for(let i=1;i<4;i++) if(cr(NK.ham[i])){G.shake=Math.max(G.shake,.38+.07*i);G.flash=Math.max(G.flash,.14);}
   if(cr(NK.ham[3])) play('stamp');
-  if(I.t>=I.dur) G.intro=null;
+  if(I.t>=I.dur){G.intro=null;   // 演出が終わってから、まとめて知らせる
+    setMsg(`${I.rw!=null?`WAVE ${G.wave-1} クリア！ +${I.rw}コア｜`:''}ボス「ねこますたー」があらわれた！ 準備ができたら「開始」`);}
 }
 function nekoSkip(){
   const I=G.intro; if(!I) return;
@@ -3471,8 +3642,7 @@ function drawIntroNeko2(I,b){
   ctx.restore();
   // 御簾の向こうの影（黒いねこますたー）
   if(pre){const sa=clamp((t-NK.bells[2]+.12)/2.2,0,1);
-    if(sa>0){ctx.save();ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();ctx.filter='brightness(0)';ctx.globalAlpha=sa*.92;
-      drawChar(b,b.type,S,{y:b.y,front:1,pose:0});ctx.filter='none';ctx.globalAlpha=1;ctx.restore();}}
+    if(sa>0){ctx.save();ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();if(NA.ready)drawNeko(b,S,{y:b.y,sil:'#050208',alpha:sa*.94});else{ctx.filter='brightness(0)';ctx.globalAlpha=sa*.92;drawChar(b,b.type,S,{y:b.y,front:1,pose:0});}ctx.filter='none';ctx.globalAlpha=1;ctx.restore();}}
   // 行灯（奥→中→手前の順に消える。一撃目で青い鬼火がともる）
   const blue=pre?0:clamp((tt-.15)/.35,0,1);
   const AN=[[.30,3.25,.62,0],[.18,4.45,.86,1],[.06,5.85,1.15,2]];
@@ -3515,11 +3685,12 @@ function drawIntroNeko2(I,b){
   if(!pre){
     const ra=fade*clamp(tt/.2,0,1);
     introRays(b,t,H0,ra*.7,'255,90,120',1.15);
-    for(let i=0;i<6;i++){const an=t*1.4+i*1.047, r=u*1.4*clamp(tt/.5,0,1), x=bx+Math.cos(an)*r, y=cy+Math.sin(an)*r*.45;
+    if(!NA.ready) for(let i=0;i<6;i++){const an=t*1.4+i*1.047, r=u*1.4*clamp(tt/.5,0,1), x=bx+Math.cos(an)*r, y=cy+Math.sin(an)*r*.45;
       ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,u*.34,'110,160,255',.85*ra);ctx.restore();ellipse(x,y,u*.055,u*.075,'#e8f0ff');}
     ellipse(bx,foot,u*S*.5,u*S*.16,`rgba(0,0,0,${.35*ra+.001})`);
     const pose=tt<.45?3:2, k=tt<.3?1+.1*Math.sin(tt/.3*Math.PI):1;
-    ctx.globalAlpha=Math.max(.001,fade);drawChar(b,b.type,S*k,{y:b.y,front:1,pose});ctx.globalAlpha=1;
+    if(NA.ready)drawNeko(b,S*k,tt<nkLen(NKM.nk_in.k)?{y:b.y,clip:'eye',f:nkAt(NKM.nk_in.k,tt)}:{y:b.y});   // 扇で口元をかくして現れ、2撃目で扇を払って笑う
+    else{ctx.globalAlpha=Math.max(.001,fade);drawChar(b,b.type,S*k,{y:b.y,front:1,pose});ctx.globalAlpha=1;}
     nkBurst(tt,bx,cy,fade);
     nkSlash(tt,sl[0],sl[1],sl[2],sl[3]);
     if(tt<.08){ctx.fillStyle=`rgba(255,240,244,${.8*(1-tt/.08)})`;ctx.fillRect(0,0,W,fh);}
@@ -3567,7 +3738,7 @@ function draw(){
   if(G.shake>0) ctx.translate((Math.random()-.5)*u*.15*G.shake/.3,(Math.random()-.5)*u*.15*G.shake/.3);
   drawBg();
   const battle=G.phase==='battle';
-  if(G.phase==='prep') drawPrepLayer();
+  if(G.phase==='prep'&&!(G.intro&&G.intro.neko&&G.intro.t<G.intro.dur-.5)) drawPrepLayer();
   for(const v of G.units){
     if(v.dead) continue;
     const bf=M[v.type].buff, ta=M[v.type].taunt;
@@ -3738,15 +3909,15 @@ function handleEvents(){
   while(G.events.length){
     const ev=G.events.shift();
     if(ev.t==='wave'){
-      setMsg(`WAVE ${G.wave-1} クリア！ +${ev.reward}コア｜次：${preview(G.wave)}`);
-      addFx({k:'banner',txt:'クリア！',x:FW/2,y:FH*.4,life:1.3,col:'#5be36f'});
+      const nkI=G.intro&&G.intro.neko; if(nkI)G.intro.rw=ev.reward; else setMsg(`WAVE ${G.wave-1} クリア！ +${ev.reward}コア｜次：${preview(G.wave)}`);
+      if(!nkI)addFx({k:'banner',txt:'クリア！',x:FW/2,y:FH*.4,life:1.3,col:'#5be36f'});
       play('clear'); saveRun(); if(!(G.intro&&G.intro.neko))setBgm(isBossWave(G.wave)||isMidWave(G.wave)?'boss':'battle');
     }else if(ev.t==='core'){play('coin');
     }else if(ev.t==='rage'){setMsg('戦いが長引いて、敵がいかりだした！ だんだん強くなるぞ');}
     else if(ev.t==='bossin'){
       const neko=isBossWave(G.wave)&&stageDef().boss==='nekomaster';
       G.intro=neko?nekoIntroNew():{t:-.3,dur:6.2,warn:1.8,land:2.7}; if(neko)nekoMusStart(0,.9); else setBgm('boss');
-      setMsg(isMidWave(G.wave)?'歴代のボスたちが立ちはだかる！ 準備ができたら「開始」':`ボス「${E[stageDef().boss].name}」があらわれた！ 準備ができたら「開始」`);
+      setMsg(neko?'':isMidWave(G.wave)?'歴代のボスたちが立ちはだかる！ 準備ができたら「開始」':`ボス「${E[stageDef().boss].name}」があらわれた！ 準備ができたら「開始」`);
     }
     else if(ev.t==='boss'){
       const md=isMidWave(G.wave);
@@ -3754,7 +3925,7 @@ function handleEvents(){
       addFx({k:'banner',txt:md?'中ボス！':'BOSS!',x:FW/2,y:FH*.3,life:1.6,col:md?'#ffb03a':'#ff4d6d'}); G.shake=.4;
       play('boss'); setBgm('boss');
     }else if(ev.t==='over'){setTimeout(()=>endRun(false),900);}
-    else if(ev.t==='clear'){setTimeout(()=>endRun(true),isBossWave(G.wave)?2600:900);}   // ボスの倒れる演出を見せてから
+    else if(ev.t==='clear'){setTimeout(()=>endRun(true),isBossWave(G.wave)?(stageDef().boss==='nekomaster'?3700:2600):900);}   // ボスの倒れる演出を見せてから
   }
 }
 
@@ -3791,7 +3962,7 @@ const go=d=>document.readyState==='loading'?addEventListener('DOMContentLoaded',
 window.claude?.hot?.ready?window.claude.hot.ready(go):go(window.claude?.hot?.data??{});
 }
 </script>
-<script type="application/json" id="sprite-data">{"archer": "spr/archer.webp?v=0dea46f8", "archer_f": "spr/archer_f.webp?v=c6fbbcca", "archer_s": "spr/archer_s.webp?v=07538671", "astra": "spr/astra.webp?v=9ff4bc5a", "astra_f": "spr/astra_f.webp?v=4bd07c32", "astra_s": "spr/astra_s.webp?v=346dad97", "bard": "spr/bard.webp?v=619d1176", "bard_f": "spr/bard_f.webp?v=78654b7b", "bard_s": "spr/bard_s.webp?v=633d5015", "bat": "spr/bat.webp?v=dbfbd750", "bat_s": "spr/bat_s.webp?v=4ac00386", "bg": "spr/bg.webp?v=39e0bafb", "bg1": "spr/bg1.webp?v=04cd076b", "bg2": "spr/bg2.webp?v=21195490", "bg3": "spr/bg3.webp?v=73f0b7e6", "bg4": "spr/bg4.webp?v=e3af2831", "bg5": "spr/bg5.webp?v=ab1a9149", "bg6": "spr/bg6.webp?v=807b51a9", "bg7": "spr/bg7.webp?v=1437b051", "bg8": "spr/bg8.webp?v=8da1ebe4", "bg9": "spr/bg9.webp?v=44920e67", "blade": "spr/blade.webp?v=fbf7c8eb", "blade_f": "spr/blade_f.webp?v=7e90db37", "blade_s": "spr/blade_s.webp?v=c6fba51b", "brute": "spr/brute.webp?v=19803733", "brute_f": "spr/brute_f.webp?v=a155e2be", "brute_s": "spr/brute_s.webp?v=77c315f6", "bulb": "spr/bulb.webp?v=6c1e3307", "bulb_s": "spr/bulb_s.webp?v=eab93544", "cactus": "spr/cactus.webp?v=9f64169c", "cactus_s": "spr/cactus_s.webp?v=2becb453", "chibidora": "spr/chibidora.webp?v=53ff6f5d", "chibidora_s": "spr/chibidora_s.webp?v=e64e1f0b", "crest_as": "spr/crest_as.webp?v=85067b48", "crest_atk": "spr/crest_atk.webp?v=992cfb41", "crest_hp": "spr/crest_hp.webp?v=42854dad", "crest_spd": "spr/crest_spd.webp?v=b575c983", "crystal": "spr/crystal.webp?v=e6963756", "dking": "spr/dking.webp?v=2868a080", "dking_s": "spr/dking_s.webp?v=20a66f8e", "donguri": "spr/donguri.webp?v=5edf7e7f", "donguri_s": "spr/donguri_s.webp?v=1ef441c9", "fenrir": "spr/fenrir.webp?v=e22fb74e", "frost": "spr/frost.webp?v=2856ebf4", "frost_f": "spr/frost_f.webp?v=abd9c113", "frost_s": "spr/frost_s.webp?v=0f35f382", "fukuro": "spr/fukuro.webp?v=dc9e4735", "fukuro_s": "spr/fukuro_s.webp?v=67e0626e", "golem": "spr/golem.webp?v=463cd483", "golem_s": "spr/golem_s.webp?v=aa2ab9a5", "gunner": "spr/gunner.webp?v=110654c8", "gunner_f": "spr/gunner_f.webp?v=725b4325", "gunner_s": "spr/gunner_s.webp?v=fb3cad7f", "hinoko": "spr/hinoko.webp?v=564aab58", "hinoko_s": "spr/hinoko_s.webp?v=366d3e35", "hitodama": "spr/hitodama.webp?v=035406bd", "hitodama_s": "spr/hitodama_s.webp?v=ee1e7922", "home": "spr/home.webp?v=0cf15a7b", "honehei": "spr/honehei.webp?v=89a190f4", "honehei_s": "spr/honehei_s.webp?v=87dcccf1", "ifrit": "spr/ifrit.webp?v=df96516a", "itachi": "spr/itachi.webp?v=7986512b", "itachi_s": "spr/itachi_s.webp?v=29ff427c", "kaeru": "spr/kaeru.webp?v=6cd1e091", "kaeru_s": "spr/kaeru_s.webp?v=e619ee30", "kirikabu": "spr/kirikabu.webp?v=4b9b6f37", "kirikabu_s": "spr/kirikabu_s.webp?v=001a6ae1", "knight": "spr/knight.webp?v=e7eb163c", "knight_f": "spr/knight_f.webp?v=b8622b69", "knight_s": "spr/knight_s.webp?v=f5e17021", "kraken": "spr/kraken.webp?v=659c5d32", "kumo": "spr/kumo.webp?v=5dcecef7", "kumo_s": "spr/kumo_s.webp?v=328dba92", "kurage": "spr/kurage.webp?v=e2bedee6", "kurage_s": "spr/kurage_s.webp?v=260f050d", "lich": "spr/lich.webp?v=0c128ef1", "lich_s": "spr/lich_s.webp?v=0edec656", "logoplate": "spr/logoplate.webp?v=e044e3fa", "mage": "spr/mage.webp?v=2a0b0a5f", "mage_f": "spr/mage_f.webp?v=546fcf18", "mage_s": "spr/mage_s.webp?v=056cb542", "magma": "spr/magma.webp?v=b2831a11", "magma_s": "spr/magma_s.webp?v=3cd1cf8f", "nekomaster": "spr/nekomaster.webp?v=168ab49e", "ninja": "spr/ninja.webp?v=313561ae", "ninja_f": "spr/ninja_f.webp?v=8b0bedf9", "ninja_s": "spr/ninja_s.webp?v=79990f5b", "oni": "spr/oni.webp?v=21f8d570", "oni_s": "spr/oni_s.webp?v=b7da05c4", "p_bard": "spr/p_bard.webp?v=a2c1719d", "p_blade": "spr/p_blade.webp?v=c3f6b4d2", "p_brute": "spr/p_brute.webp?v=96626c53", "p_gunner": "spr/p_gunner.webp?v=a9f7c2b6", "p_ninja": "spr/p_ninja.webp?v=cdc46336", "raiju": "spr/raiju.webp?v=f00ed897", "saint": "spr/saint.webp?v=36778a58", "saint_f": "spr/saint_f.webp?v=64c6091b", "saint_s": "spr/saint_s.webp?v=8f9ff308", "shroom": "spr/shroom.webp?v=0f303599", "shroom_s": "spr/shroom_s.webp?v=c762d6e7", "slimeking": "spr/slimeking.webp?v=d4dfeb44", "teppou": "spr/teppou.webp?v=4b6e081f", "teppou_s": "spr/teppou_s.webp?v=bf54da86", "tobiuo": "spr/tobiuo.webp?v=c5e393b1", "tobiuo_s": "spr/tobiuo_s.webp?v=e2577920", "treant": "spr/treant.webp?v=679e048b", "tsurara": "spr/tsurara.webp?v=b347013c", "tsurara_s": "spr/tsurara_s.webp?v=efea9e38", "usagi": "spr/usagi.webp?v=f9bcb9c7", "usagi_s": "spr/usagi_s.webp?v=ec67c143", "vamp": "spr/vamp.webp?v=e7daebe8", "vamp_f": "spr/vamp_f.webp?v=6cadabc9", "vamp_s": "spr/vamp_s.webp?v=b8ed14ab", "witch": "spr/witch.webp?v=cddb8a15", "witch_f": "spr/witch_f.webp?v=328a1fde", "witch_s": "spr/witch_s.webp?v=a13c1cc3", "yadokari": "spr/yadokari.webp?v=4af919fa", "yadokari_s": "spr/yadokari_s.webp?v=2c784155", "yamikishi": "spr/yamikishi.webp?v=0bd9bbaf", "yamikishi_s": "spr/yamikishi_s.webp?v=9dd2a8a8", "yukidaruma": "spr/yukidaruma.webp?v=fc4aa35e", "yukidaruma_s": "spr/yukidaruma_s.webp?v=af37f0da", "yurei": "spr/yurei.webp?v=ff3eee02", "yurei_s": "spr/yurei_s.webp?v=84afd997", "p_archer": "spr/p_archer.webp?v=20b74dfc", "p_astra": "spr/p_astra.webp?v=b3d3946a", "p_bat": "spr/p_bat.webp?v=36214370", "p_bulb": "spr/p_bulb.webp?v=5ce13e43", "p_cactus": "spr/p_cactus.webp?v=9a62eff0", "p_chibidora": "spr/p_chibidora.webp?v=726636e2", "p_dking": "spr/p_dking.webp?v=485c8447", "p_donguri": "spr/p_donguri.webp?v=2e680e8c", "p_fenrir": "spr/p_fenrir.webp?v=4cdad606", "p_frost": "spr/p_frost.webp?v=6be0a705", "p_fukuro": "spr/p_fukuro.webp?v=c5c5203f", "p_golem": "spr/p_golem.webp?v=6563af39", "p_hinoko": "spr/p_hinoko.webp?v=eed35929", "p_hitodama": "spr/p_hitodama.webp?v=745b2995", "p_honehei": "spr/p_honehei.webp?v=ad168fd0", "p_ifrit": "spr/p_ifrit.webp?v=b689b9d7", "p_itachi": "spr/p_itachi.webp?v=e7f63dff", "p_kaeru": "spr/p_kaeru.webp?v=e4238876", "p_kirikabu": "spr/p_kirikabu.webp?v=d7b7b205", "p_knight": "spr/p_knight.webp?v=4af37fd5", "p_kraken": "spr/p_kraken.webp?v=c9fecd70", "p_kumo": "spr/p_kumo.webp?v=ac58170c", "p_kurage": "spr/p_kurage.webp?v=6d6c358b", "p_lich": "spr/p_lich.webp?v=e029928f", "p_mage": "spr/p_mage.webp?v=053331fb", "p_magma": "spr/p_magma.webp?v=e9bf12e6", "p_nekomaster": "spr/p_nekomaster.webp?v=01a9cbd1", "p_oni": "spr/p_oni.webp?v=44ba6773", "p_raiju": "spr/p_raiju.webp?v=21036ee1", "p_saint": "spr/p_saint.webp?v=572c1ed3", "p_shroom": "spr/p_shroom.webp?v=44b86bd0", "p_slimeking": "spr/p_slimeking.webp?v=94c6f9be", "p_teppou": "spr/p_teppou.webp?v=a0e7ea25", "p_tobiuo": "spr/p_tobiuo.webp?v=b502428a", "p_treant": "spr/p_treant.webp?v=88c4ffcb", "p_tsurara": "spr/p_tsurara.webp?v=ba49dc16", "p_usagi": "spr/p_usagi.webp?v=6515781c", "p_vamp": "spr/p_vamp.webp?v=f3dbebf9", "p_witch": "spr/p_witch.webp?v=3c03416d", "p_yadokari": "spr/p_yadokari.webp?v=d782b27f", "p_yamikishi": "spr/p_yamikishi.webp?v=6d4939c9", "p_yukidaruma": "spr/p_yukidaruma.webp?v=23f9f07f", "p_yurei": "spr/p_yurei.webp?v=cfb7eef7"}</script>
+<script type="application/json" id="sprite-data">{"archer": "spr/archer.webp?v=0dea46f8", "archer_f": "spr/archer_f.webp?v=c6fbbcca", "archer_s": "spr/archer_s.webp?v=07538671", "astra": "spr/astra.webp?v=9ff4bc5a", "astra_f": "spr/astra_f.webp?v=4bd07c32", "astra_s": "spr/astra_s.webp?v=346dad97", "bard": "spr/bard.webp?v=619d1176", "bard_f": "spr/bard_f.webp?v=78654b7b", "bard_s": "spr/bard_s.webp?v=633d5015", "bat": "spr/bat.webp?v=dbfbd750", "bat_s": "spr/bat_s.webp?v=4ac00386", "bg": "spr/bg.webp?v=39e0bafb", "bg1": "spr/bg1.webp?v=04cd076b", "bg2": "spr/bg2.webp?v=21195490", "bg3": "spr/bg3.webp?v=73f0b7e6", "bg4": "spr/bg4.webp?v=e3af2831", "bg5": "spr/bg5.webp?v=ab1a9149", "bg6": "spr/bg6.webp?v=807b51a9", "bg7": "spr/bg7.webp?v=1437b051", "bg8": "spr/bg8.webp?v=8da1ebe4", "bg9": "spr/bg9.webp?v=44920e67", "blade": "spr/blade.webp?v=fbf7c8eb", "blade_f": "spr/blade_f.webp?v=7e90db37", "blade_s": "spr/blade_s.webp?v=c6fba51b", "brute": "spr/brute.webp?v=19803733", "brute_f": "spr/brute_f.webp?v=a155e2be", "brute_s": "spr/brute_s.webp?v=77c315f6", "bulb": "spr/bulb.webp?v=6c1e3307", "bulb_s": "spr/bulb_s.webp?v=eab93544", "cactus": "spr/cactus.webp?v=9f64169c", "cactus_s": "spr/cactus_s.webp?v=2becb453", "chibidora": "spr/chibidora.webp?v=53ff6f5d", "chibidora_s": "spr/chibidora_s.webp?v=e64e1f0b", "crest_as": "spr/crest_as.webp?v=85067b48", "crest_atk": "spr/crest_atk.webp?v=992cfb41", "crest_hp": "spr/crest_hp.webp?v=42854dad", "crest_spd": "spr/crest_spd.webp?v=b575c983", "crystal": "spr/crystal.webp?v=e6963756", "dking": "spr/dking.webp?v=2868a080", "dking_s": "spr/dking_s.webp?v=20a66f8e", "donguri": "spr/donguri.webp?v=5edf7e7f", "donguri_s": "spr/donguri_s.webp?v=1ef441c9", "fenrir": "spr/fenrir.webp?v=e22fb74e", "frost": "spr/frost.webp?v=2856ebf4", "frost_f": "spr/frost_f.webp?v=abd9c113", "frost_s": "spr/frost_s.webp?v=0f35f382", "fukuro": "spr/fukuro.webp?v=dc9e4735", "fukuro_s": "spr/fukuro_s.webp?v=67e0626e", "golem": "spr/golem.webp?v=463cd483", "golem_s": "spr/golem_s.webp?v=aa2ab9a5", "gunner": "spr/gunner.webp?v=110654c8", "gunner_f": "spr/gunner_f.webp?v=725b4325", "gunner_s": "spr/gunner_s.webp?v=fb3cad7f", "hinoko": "spr/hinoko.webp?v=564aab58", "hinoko_s": "spr/hinoko_s.webp?v=366d3e35", "hitodama": "spr/hitodama.webp?v=035406bd", "hitodama_s": "spr/hitodama_s.webp?v=ee1e7922", "home": "spr/home.webp?v=0cf15a7b", "honehei": "spr/honehei.webp?v=89a190f4", "honehei_s": "spr/honehei_s.webp?v=87dcccf1", "ifrit": "spr/ifrit.webp?v=df96516a", "itachi": "spr/itachi.webp?v=7986512b", "itachi_s": "spr/itachi_s.webp?v=29ff427c", "kaeru": "spr/kaeru.webp?v=6cd1e091", "kaeru_s": "spr/kaeru_s.webp?v=e619ee30", "kirikabu": "spr/kirikabu.webp?v=4b9b6f37", "kirikabu_s": "spr/kirikabu_s.webp?v=001a6ae1", "knight": "spr/knight.webp?v=e7eb163c", "knight_f": "spr/knight_f.webp?v=b8622b69", "knight_s": "spr/knight_s.webp?v=f5e17021", "kraken": "spr/kraken.webp?v=659c5d32", "kumo": "spr/kumo.webp?v=5dcecef7", "kumo_s": "spr/kumo_s.webp?v=328dba92", "kurage": "spr/kurage.webp?v=e2bedee6", "kurage_s": "spr/kurage_s.webp?v=260f050d", "lich": "spr/lich.webp?v=0c128ef1", "lich_s": "spr/lich_s.webp?v=0edec656", "logoplate": "spr/logoplate.webp?v=e044e3fa", "mage": "spr/mage.webp?v=2a0b0a5f", "mage_f": "spr/mage_f.webp?v=546fcf18", "mage_s": "spr/mage_s.webp?v=056cb542", "magma": "spr/magma.webp?v=b2831a11", "magma_s": "spr/magma_s.webp?v=3cd1cf8f", "nekomaster": "spr/nekomaster.webp?v=168ab49e", "ninja": "spr/ninja.webp?v=313561ae", "ninja_f": "spr/ninja_f.webp?v=8b0bedf9", "ninja_s": "spr/ninja_s.webp?v=79990f5b", "nk_atk": "spr/nk_atk.webp?v=c9e0b0de", "nk_cast": "spr/nk_cast.webp?v=0eba1d3b", "nk_die": "spr/nk_die.webp?v=356f1c88", "nk_eye": "spr/nk_eye.webp?v=24601f3f", "nk_idle": "spr/nk_idle.webp?v=2e717bf2", "oni": "spr/oni.webp?v=21f8d570", "oni_s": "spr/oni_s.webp?v=b7da05c4", "p_bard": "spr/p_bard.webp?v=a2c1719d", "p_blade": "spr/p_blade.webp?v=c3f6b4d2", "p_brute": "spr/p_brute.webp?v=96626c53", "p_gunner": "spr/p_gunner.webp?v=a9f7c2b6", "p_ninja": "spr/p_ninja.webp?v=cdc46336", "raiju": "spr/raiju.webp?v=f00ed897", "saint": "spr/saint.webp?v=36778a58", "saint_f": "spr/saint_f.webp?v=64c6091b", "saint_s": "spr/saint_s.webp?v=8f9ff308", "shroom": "spr/shroom.webp?v=0f303599", "shroom_s": "spr/shroom_s.webp?v=c762d6e7", "slimeking": "spr/slimeking.webp?v=d4dfeb44", "teppou": "spr/teppou.webp?v=4b6e081f", "teppou_s": "spr/teppou_s.webp?v=bf54da86", "tobiuo": "spr/tobiuo.webp?v=c5e393b1", "tobiuo_s": "spr/tobiuo_s.webp?v=e2577920", "treant": "spr/treant.webp?v=679e048b", "tsurara": "spr/tsurara.webp?v=b347013c", "tsurara_s": "spr/tsurara_s.webp?v=efea9e38", "usagi": "spr/usagi.webp?v=f9bcb9c7", "usagi_s": "spr/usagi_s.webp?v=ec67c143", "vamp": "spr/vamp.webp?v=e7daebe8", "vamp_f": "spr/vamp_f.webp?v=6cadabc9", "vamp_s": "spr/vamp_s.webp?v=b8ed14ab", "witch": "spr/witch.webp?v=cddb8a15", "witch_f": "spr/witch_f.webp?v=328a1fde", "witch_s": "spr/witch_s.webp?v=a13c1cc3", "yadokari": "spr/yadokari.webp?v=4af919fa", "yadokari_s": "spr/yadokari_s.webp?v=2c784155", "yamikishi": "spr/yamikishi.webp?v=0bd9bbaf", "yamikishi_s": "spr/yamikishi_s.webp?v=9dd2a8a8", "yukidaruma": "spr/yukidaruma.webp?v=fc4aa35e", "yukidaruma_s": "spr/yukidaruma_s.webp?v=af37f0da", "yurei": "spr/yurei.webp?v=ff3eee02", "yurei_s": "spr/yurei_s.webp?v=84afd997", "p_archer": "spr/p_archer.webp?v=20b74dfc", "p_astra": "spr/p_astra.webp?v=b3d3946a", "p_bat": "spr/p_bat.webp?v=36214370", "p_bulb": "spr/p_bulb.webp?v=5ce13e43", "p_cactus": "spr/p_cactus.webp?v=9a62eff0", "p_chibidora": "spr/p_chibidora.webp?v=726636e2", "p_dking": "spr/p_dking.webp?v=485c8447", "p_donguri": "spr/p_donguri.webp?v=2e680e8c", "p_fenrir": "spr/p_fenrir.webp?v=4cdad606", "p_frost": "spr/p_frost.webp?v=6be0a705", "p_fukuro": "spr/p_fukuro.webp?v=c5c5203f", "p_golem": "spr/p_golem.webp?v=6563af39", "p_hinoko": "spr/p_hinoko.webp?v=eed35929", "p_hitodama": "spr/p_hitodama.webp?v=745b2995", "p_honehei": "spr/p_honehei.webp?v=ad168fd0", "p_ifrit": "spr/p_ifrit.webp?v=b689b9d7", "p_itachi": "spr/p_itachi.webp?v=e7f63dff", "p_kaeru": "spr/p_kaeru.webp?v=e4238876", "p_kirikabu": "spr/p_kirikabu.webp?v=d7b7b205", "p_knight": "spr/p_knight.webp?v=4af37fd5", "p_kraken": "spr/p_kraken.webp?v=c9fecd70", "p_kumo": "spr/p_kumo.webp?v=ac58170c", "p_kurage": "spr/p_kurage.webp?v=6d6c358b", "p_lich": "spr/p_lich.webp?v=e029928f", "p_mage": "spr/p_mage.webp?v=053331fb", "p_magma": "spr/p_magma.webp?v=e9bf12e6", "p_nekomaster": "spr/p_nekomaster.webp?v=01a9cbd1", "p_oni": "spr/p_oni.webp?v=44ba6773", "p_raiju": "spr/p_raiju.webp?v=21036ee1", "p_saint": "spr/p_saint.webp?v=572c1ed3", "p_shroom": "spr/p_shroom.webp?v=44b86bd0", "p_slimeking": "spr/p_slimeking.webp?v=94c6f9be", "p_teppou": "spr/p_teppou.webp?v=a0e7ea25", "p_tobiuo": "spr/p_tobiuo.webp?v=b502428a", "p_treant": "spr/p_treant.webp?v=88c4ffcb", "p_tsurara": "spr/p_tsurara.webp?v=ba49dc16", "p_usagi": "spr/p_usagi.webp?v=6515781c", "p_vamp": "spr/p_vamp.webp?v=f3dbebf9", "p_witch": "spr/p_witch.webp?v=3c03416d", "p_yadokari": "spr/p_yadokari.webp?v=d782b27f", "p_yamikishi": "spr/p_yamikishi.webp?v=6d4939c9", "p_yukidaruma": "spr/p_yukidaruma.webp?v=23f9f07f", "p_yurei": "spr/p_yurei.webp?v=cfb7eef7"}</script>
 <script>
 (()=>{const b=document.getElementById('hInstall');let dp=null;
  const inApp=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
