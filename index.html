@@ -948,12 +948,17 @@ function enemyTarget(v,m){
   }
   return best;
 }
+function dmgNum(e,txt,col,sd){
+  if(e.type!=='nekomaster'){addFx({k:'num',x:e.x+(col==='#ffffff'?(Math.random()-.5)*.25:0),y:e.y-.5,txt,col,life:.6});return;}
+  const ps=sd<0, k=ps?'dnP':'dnA', n=e[k]=(e[k]||0)+1, o=e.x>=FW/2-.01?1:-1;   // 画面の外側のわきへ。上の3段が攻撃、下の2段が毒
+  addFx({k:'num',x:clamp(e.x+o*(ps?1.0:1.12)+(n%2?.12:-.12),.36,FW-.36),y:e.y+(ps?1.0-(n%2)*.2:.6-(n%3)*.26),txt,col,life:.6,nk:o});
+}
 function hurtEnemy(e,dmg,src){
   if(e.hp<=0) return;
   e.hp-=dmg; e.hit=.15;
   if(src){const dx=e.x-src.x,dy=e.y-src.y,d=Math.hypot(dx,dy)||1,k=e.boss?.03:.12;e.kx+=dx/d*k;e.ky+=dy/d*k;}
   if(src&&src.type&&M[src.type]&&M[src.type].steal&&!src.dead){const v=src,a=dmg*M[v.type].steal;v.hp=Math.min(maxHp(v),v.hp+a);}
-  addFx({k:'num',x:e.x+(Math.random()-.5)*.25,y:e.y-.5,txt:Math.round(dmg),col:'#ffffff',life:.6});
+  dmgNum(e,Math.round(dmg),'#ffffff',1);
 }
 function hurtAlly(v,dmg,src){
   if(v.dead) return;
@@ -1293,7 +1298,7 @@ function statusUpdate(dt){
     if(e.slowT>0) e.slowT-=dt;
     if(e.poisonT>0){
       e.poisonT-=dt; const a=e.poisonDps*dt; e.hp-=a; e.pacc+=a;
-      if(e.pacc>=8){addFx({k:'num',x:e.x,y:e.y-.5,txt:Math.round(e.pacc),col:'#d58cff',life:.6});e.pacc=0;}
+      if(e.pacc>=8){dmgNum(e,Math.round(e.pacc),'#d58cff',-1);e.pacc=0;}
       if(Math.random()<dt*3) addFx({k:'bubble',x:e.x+(Math.random()-.5)*.4,y:e.y-.1,life:.6});
       if(e.poisonT<=0) e.poisonDps=0;
     }
@@ -3181,7 +3186,7 @@ function drawFx(top){
     if(!!f.top!==!!top) continue;
     const p=f.t/f.life, x=f.x*u, y=f.y*u;
     switch(f.k){
-      case 'num': ctx.globalAlpha=1-p*p;text(String(f.txt),x,y-p*u*.55-Math.sin(p*Math.PI)*u*.12,u*(.2+.08*Math.sin(Math.min(1,p*4)*Math.PI)),f.col);ctx.globalAlpha=1;break;
+      case 'num': ctx.globalAlpha=1-p*p;text(String(f.txt),f.nk&&(nkBigFx()||{}).k==='nkogi'?(f.nk>0?Math.max(x,W*.84):Math.min(x,W*.16)):x,y-p*u*.55-Math.sin(p*Math.PI)*u*.12,u*(.2+.08*Math.sin(Math.min(1,p*4)*Math.PI)),f.col);ctx.globalAlpha=1;break;
       case 'dust':{const s=f.big?1.6:1;ellipse(x,y-p*u*.1,u*(.06+.09*p)*s,u*(.04+.05*p)*s,`rgba(255,250,235,${.75*(1-p)})`);
         if(f.big)ellipse(x+u*.12,y-p*u*.06,u*(.04+.06*p),u*(.03+.04*p),`rgba(255,250,235,${.6*(1-p)})`);break;}
       case 'slash':{
