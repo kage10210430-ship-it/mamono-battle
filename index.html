@@ -998,7 +998,7 @@ function allyAct(v,dt){
         addFx({k:'dash',x:fx0,y:fy0,x2:v.x,y2:v.y,life:.3});
         addFx({k:'poof',x:v.x,y:v.y,life:.4,col:'#bfe6ff'}); v.pop=.18;
         const t=tg, dmg=m.atk*umul(v)*atkMul*mul;
-        strike(v,t,()=>{if(t.hp<=0)return;hurtEnemy(t,dmg,v);addFx({k:'xslash',x:t.x,y:t.y-.1,life:.32,big:1});addFx({k:'hit',x:t.x,y:t.y-.1,life:.22});sfx('slashS');},'blinkcut',.34,.32);
+        strike(v,t,()=>{if(t.hp<=0)return;hurtEnemy(t,dmg,v);addFx({k:'hit',x:t.x,y:t.y-.1,life:.22});sfx('slashS');},'blinkcut',.34,.32);
         v.cd3=m.blink.cd*(s3(v)?.5:1); v.cd=rateOf(v,m); sfx('blink');
         return;
       }
@@ -1057,7 +1057,7 @@ function meleeFx(v,e,m){
     case 'brute': addFx({k:'quake',x:e.x,y:e.y+.3,r:.85,life:.42});addFx({k:'hit',x:e.x,y:e.y-.15,life:.22});G.shake=Math.max(G.shake,.07);sfx('thud');break;
     case 'blade': addFx({k:'sweep',x:v.x,y:v.y-.2,ax:v.ax,ay:v.ay,r:(m.splash||.5)+.45,life:.34});addFx({k:'fire',x:e.x,y:e.y-.1,ax:v.ax,ay:v.ay,life:.35});sfx('whirl');break;
     case 'vamp': addFx({k:'bite',x:e.x,y:e.y-.15,life:.25});addFx({k:'drain',x:e.x,y:e.y-.25,x2:v.x,y2:v.y-.35,life:.5});sfx('bite');break;
-    case 'ninja': addFx({k:'xslash',x:e.x,y:e.y-.15,life:.22});sfx('slashS');break;
+    case 'ninja': addFx({k:'hit',x:e.x,y:e.y-.15,life:.2});sfx('slashS');break;
     default: addFx({k:'slash',x:e.x,y:e.y-.15,ax:v.ax,life:.22});sfx('hit');
   }
 }
@@ -1285,6 +1285,7 @@ function orderMove(v,x,y){
   v.order={x:clamp(x,C.RADIUS,FW-C.RADIUS),y:clamp(y,C.RADIUS,FH-C.RADIUS),t:4};
   return true;
 }
+const enemyDieFx=e=>({k:'die',key:e.type,x:e.x,y:e.y,ld:e.ld,dir:(e.kx||e.ax||0)>0?1:-1,life:.8});
 function update(dt){
   for(const f of G.fx) f.t+=dt;
   G.fx=G.fx.filter(f=>f.t<f.life);
@@ -1306,11 +1307,11 @@ function update(dt){
   separate();
   for(const e of G.enemies) if(e.hp<=0&&!e.gone){
     e.gone=1;G.shard+=E[e.type].reward;while(G.shard>=C.SHARDS_PER_CORE){G.shard-=C.SHARDS_PER_CORE;G.money++;addFx({k:'num',x:e.x,y:e.y-.85,txt:'+1コア',col:'#7fe0ff',life:1.1});G.events.push({t:'core'});}G.kills++;sfx('edie');
-    addFx(e.boss?{k:'bdie',key:e.type,x:e.x,y:e.y,face:e.face,mid:e.mid,st:BOSS_DIE[e.type]||'topple',life:e.mid?1.5:2.1}:{k:'die',key:e.type,x:e.x,y:e.y,face:e.face,boss:e.boss,mid:e.mid,life:.4});addFx({k:'poof',x:e.x,y:e.y,life:.5,col:'#fff3a8'});
+    addFx(e.boss?{k:'bdie',key:e.type,x:e.x,y:e.y,face:e.face,mid:e.mid,st:BOSS_DIE[e.type]||'topple',life:e.mid?1.5:2.1}:enemyDieFx(e));
     if(e.boss){G.shake=.6;G.flash=.18;addFx({k:'quake',x:e.x,y:e.y+.3,r:2,life:.8});}
   }
   G.enemies=G.enemies.filter(e=>!e.gone);
-  if((isBossWave(G.wave)||isMidWave(G.wave))&&G.enemies.length&&!G.enemies.some(e=>e.boss)){for(const e of G.enemies)addFx({k:'poof',x:e.x,y:e.y,life:.5,col:'#b77bff'});G.enemies=[];}
+  if((isBossWave(G.wave)||isMidWave(G.wave))&&G.enemies.length&&!G.enemies.some(e=>e.boss)){for(const e of G.enemies)addFx(enemyDieFx(e));G.enemies=[];}
   if(!alive().length){G.phase='over';G.events.push({t:'over'});return;}
   if(!G.queue.length&&!G.enemies.length){
     const r=waveReward(G.wave); G.money+=r; G.shots=[]; G.later=[]; G.cleared=G.wave;
@@ -2063,7 +2064,7 @@ function drawChar(o,key,size,ext={}){
   const mo=MOTIONS[key]||{}, S=size*u, px=(ext.x??o.x)*u, foot=(ext.y??o.y)*u+S*.42, fc=view==='side'?flip:(o.face||1)*.5, DH=S*DRAW_K;
   let ox=0,oy=0,rot=0,sx=1,sy=1,alpha=ext.alpha??1,ghost=0,gdx=-fc,gdy=0;
   const ph=now+(o.id||0)*1.7, dx=o.ax||0, dy=o.ay||0;
-  const pose=ext.pose??((hero&&(ext.front||G.phase!=='battle'))?0:poseOf(o,mo));
+  const pose=ext.pose??((hero&&(ext.front||G.phase!=='battle'))?0:poseOf(o,mo)); o.ld=[dk,flip,pose];
   // 待機
   switch(mo.idle){
     case 'float': oy-=u*(.07+.035*Math.sin(ph*2.4)); rot+=Math.sin(ph*1.3)*.025; break;
@@ -2647,6 +2648,51 @@ function drawBossDie(f,x,y,p){
   ctx.restore(); ctx.globalAlpha=1;
 }
 
+/* ===== 雑魚敵の倒れ方 =====
+   その場でひざをつくように沈み、影のように暗くなって、頭のほうから灰になって崩れる。
+   浮き上がり・ふくらみ・白い光・飛び散る玉は使わない */
+const DISS=[], DISS_N=28;
+function dissMask(i){   // i=0（まだ全部ある）→ DISS_N-1（全部消えた）。keep：残る部分、edge：崩れぎわの焦げ
+  if(DISS[i]) return DISS[i];
+  const n=72, mk=()=>{const c=document.createElement('canvas');c.width=c.height=n;return c;}, a=mk(), b=mk();
+  if(!DISS.nz){const g=(x,y,s,k)=>{const X=x*s,Y=y*s,ix=Math.floor(X),iy=Math.floor(Y),fx=X-ix,fy=Y-iy,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),h=(p,q)=>hash(p+k*17,q+k*31);
+      return (h(ix,iy)*(1-sx)+h(ix+1,iy)*sx)*(1-sy)+(h(ix,iy+1)*(1-sx)+h(ix+1,iy+1)*sx)*sy;};
+    DISS.nz=new Float32Array(n*n);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n;DISS.nz[y*n+x]=.46*(.5*g(u,v,5,1)+.32*g(u,v,11,2)+.18*g(u,v,23,3))+.54*v;}}
+  const th=-.02+1.0*i/(DISS_N-1), ga=a.getContext('2d'), gb=b.getContext('2d'), da=ga.createImageData(n,n), db=gb.createImageData(n,n);
+  for(let k=0;k<n*n;k++){const d=(DISS.nz[k]-th)/.045, q=d<0?0:d>1?1:d;
+    da.data[k*4+3]=q*255;
+    const e=1-Math.min(1,Math.max(0,(DISS.nz[k]-th)/.13)); db.data[k*4]=24;db.data[k*4+1]=10;db.data[k*4+2]=30;db.data[k*4+3]=e*235;}
+  ga.putImageData(da,0,0);gb.putImageData(db,0,0);
+  return DISS[i]={keep:a,edge:b};
+}
+let DCV=null;
+function drawEnemyDie(f,x,y,p){
+  const S=u*C.UNIT_SIZE, foot=y+S*.42, ld=f.ld||[f.key,1,0], fr=FRM[ld[0]], img=IMG[ld[0]]; if(!fr||!img) return;
+  const dir=(f.dir||1), dh=S*DRAW_K, dw=dh*fr.w/fr.h;
+  const sink=easeOut(clamp(p/.55,0,1)), ds=clamp((p-.16)/.8,0,1), shake=p<.12?Math.sin(p*190)*u*.018*(1-p/.12):0;
+  // 足もとの影と、低く広がる土ぼこり
+  ellipse(x,foot,S*.42,S*.13,`rgba(10,4,16,${.34*(1-ds)+.001})`);
+  if(p>.2&&p<.95){const q=(p-.2)/.75;for(const s of [-1,1])for(let k=0;k<2;k++)
+    ellipse(x+s*S*(.16+.34*easeOut(q)+k*.1),foot-S*.02*k,S*(.1+.13*q),S*(.04+.045*q),`rgba(120,108,104,${.26*(1-q)})`);}
+  // 本体：灰になっていく絵を別の画用紙で作ってから置く
+  const k=Math.min(1,240/fr.h), cw=Math.ceil(fr.w*k), ch=Math.ceil(fr.h*k);
+  if(!DCV) DCV=document.createElement('canvas');
+  if(DCV.width<cw||DCV.height<ch){DCV.width=Math.max(DCV.width,cw);DCV.height=Math.max(DCV.height,ch);}
+  const g=DCV.getContext('2d'), m=dissMask(Math.min(DISS_N-1,Math.round(ds*(DISS_N-1))));
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,DCV.width,DCV.height);
+  g.drawImage(img,ld[2]*fr.w,0,fr.w,fr.h,0,0,cw,ch);
+  g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(22,10,30,${.62*clamp(p/.4,0,1)})`;g.fillRect(0,0,cw,ch);
+  if(ds>0) g.drawImage(m.edge,0,0,cw,ch);
+  g.globalCompositeOperation='destination-in';g.drawImage(m.keep,0,0,cw,ch);
+  // destination-in は画用紙全体にかかるので、はみ出した所はもともと空
+  ctx.save();ctx.translate(x+shake,foot);ctx.rotate(dir*.1*sink);ctx.scale(ld[1]*(1+.05*sink),1-.17*sink);
+  ctx.drawImage(DCV,0,0,cw,ch,-dw/2,-dh*FOOT,dw,dh);ctx.restore();
+  // こぼれ落ちる灰（下へ落ちるだけ。横や上には飛ばさない）
+  for(let j=0;j<12;j++){const hy=hash(j,f.x*9.1+3), t0=.2+.55*hy, q=(p-t0)/.26; if(q<=0||q>=1) continue;
+    const sx=x+(hash(j,f.y*7.3)-.5)*S*.62, y0=foot-dh*.78*(1-hy), yy=Math.min(foot,y0+(foot-y0)*q*q+u*.05*q), r=u*(.014+.016*hash(j,5));
+    ctx.fillStyle=`rgba(${j%4?'44,30,50':'150,110,120'},${.75*(1-q)})`;ctx.beginPath();ctx.ellipse(sx,yy,r*.8,r*1.3,0,0,7);ctx.fill();}
+}
 function drawEnemy(e){
   const d=E[e.type], size=d.boss?(e.mid?C.MID_SIZE:C.BOSS_SIZE):C.UNIT_SIZE, lift=e.lift||0;
   if(lift>0) ellipse(e.x*u,(e.y+size*.42)*u,u*size*.5/(1+lift*.3),u*size*.16/(1+lift*.3),'rgba(0,0,0,.3)');
@@ -2759,12 +2805,6 @@ function drawFx(top){
         ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
         ctx.strokeStyle=`rgba(150,200,255,${.7*(1-p)})`;ctx.lineWidth=u*.15*(1-p)+2;ctx.beginPath();ctx.arc(x,y,R,a0+e*1.4,a0+e*1.4+1.6);ctx.stroke();
         ctx.strokeStyle=`rgba(255,255,255,${1-p})`;ctx.lineWidth=u*.05*(1-p)+1;ctx.stroke();ctx.restore();break;}
-      case 'xslash':{
-        const L=u*(f.big?.5:.38)*(.4+.6*easeOut(Math.min(1,p*3)));
-        ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-        for(const [c,w] of [[`rgba(110,190,255,${.8*(1-p)})`,u*.12*(1-p)+2],[`rgba(255,255,255,${1-p})`,u*.04*(1-p)+1]]){
-          ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x-L,y-L*.8);ctx.lineTo(x+L,y+L*.8);ctx.moveTo(x+L,y-L*.8);ctx.lineTo(x-L,y+L*.8);ctx.stroke();}
-        ctx.restore();break;}
       case 'sweep':{
         const a=Math.atan2(f.ay||0,f.ax||1), R=f.r*u, e=easeOut(Math.min(1,p*1.7));
         ctx.save();ctx.translate(x,y);ctx.scale(1,.62);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
@@ -2854,11 +2894,7 @@ function drawFx(top){
         for(let k=0;k<8;k++){const a=k*.785+f.x,r=u*(.1+.5*p),s=u*.11*(1-p);ctx.fillStyle=f.col;ctx.beginPath();ctx.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,s*.6,0,7);ctx.fill();}
         ctx.globalAlpha=1;break;
       case 'bdie': drawBossDie(f,x,y,p); break;
-      case 'die':{
-        const S=u*(f.boss?(f.mid?C.MID_SIZE:C.BOSS_SIZE):C.UNIT_SIZE), sc=1+.3*p, foot=y+S*.42;
-        ctx.save();ctx.translate(x,foot-p*u*.2);ctx.scale(sc,sc*(1-.3*p));
-        blit(f.key,0,S*DRAW_K,1-p);blit(f.key,0,S*DRAW_K,(1-p)*.85,true);
-        ctx.restore();ctx.globalAlpha=1;break;}
+      case 'die': drawEnemyDie(f,x,y,p); break;
       case 'merge':
         ctx.save();ctx.globalCompositeOperation='lighter';glow(x,y,u*(.3+.6*p),'255,215,80',.6*(1-p));ctx.restore();
         ctx.globalAlpha=1-p;
