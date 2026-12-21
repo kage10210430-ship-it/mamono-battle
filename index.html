@@ -585,15 +585,15 @@ const CONFIG = {
   ],
   // ステージ：boss＝WAVE 8 のボス、hp・atk＝ボスの体力・攻撃の倍率、cnt＝WAVE 1〜7 のモンスターの数の倍率、mix＝そのステージで多めに出るモンスター（回復役が多い・コウモリが多い…で、対策のちがう編成が必要になる）、tint＝背景の色合い
   STAGES: [
-    { name:'はじまりの草原', boss:'slimeking', hp:0.95, atk:1.00, cnt:0.65, roster:{shroom:'shroom',bat:'bat',cactus:'cactus',golem:'golem',bulb:'bulb'} },
-    { name:'まよいの森', boss:'treant', hp:1.35, atk:1.01, cnt:0.71, roster:{shroom:'donguri',bat:'fukuro',cactus:'cactus',golem:'kirikabu',bulb:'bulb'}, mix:{bulb:1.5}, tint:'#b5d6a8', mode:'multiply' },
-    { name:'しずくの湖', boss:'kraken', hp:1.40, atk:1.02, cnt:0.84, roster:{shroom:'kaeru',bat:'tobiuo',cactus:'teppou',golem:'golem',bulb:'kurage'}, mix:{bat:1.4}, tint:'#a9cdef', mode:'multiply' },
-    { name:'ほのおの火山', boss:'ifrit', hp:1.60, atk:1.04, cnt:0.85, roster:{shroom:'hinoko',bat:'bat',cactus:'yadokari',golem:'magma',bulb:'bulb'}, mix:{cactus:1.3}, tint:'#ffab80', mode:'multiply' },
-    { name:'こおりの雪原', boss:'fenrir', hp:1.60, atk:1.05, cnt:0.93, roster:{shroom:'shroom',bat:'usagi',cactus:'tsurara',golem:'yukidaruma',bulb:'kurage'}, mix:{golem:1.35}, tint:'#7f95ad', mode:'screen' },
-    { name:'いかずちの山', boss:'raiju', hp:2.00, atk:1.06, cnt:0.95, roster:{shroom:'donguri',bat:'itachi',cactus:'kumo',golem:'oni',bulb:'bulb'}, mix:{bat:1.25,cactus:1.25}, tint:'#a7a0d6', mode:'multiply' },
-    { name:'やみの墓所', boss:'lich', hp:2.70, atk:1.07, cnt:0.93, roster:{shroom:'honehei',bat:'hitodama',cactus:'cactus',golem:'kirikabu',bulb:'yurei'}, mix:{bulb:2.0,golem:1.2}, tint:'#7e6fa3', mode:'multiply' },
-    { name:'魔竜の城', boss:'dking', hp:1.80, atk:1.08, cnt:0.82, roster:{shroom:'honehei',bat:'itachi',cactus:'chibidora',golem:'yamikishi',bulb:'yurei'}, mix:{golem:1.2,cactus:1.15,bulb:1.5}, tint:'#c7848a', mode:'multiply' },
-    { name:'ねこのみやこ', ura:true, boss:'nekomaster', hp:6.006, atk:1.98, cnt:1.25, midHp:0.37, midAtk:0.5, bgm:'nekomaster', tint:'#8a74d6', mode:'multiply',
+    { name:'はじまりの草原', boss:'slimeking', zako:'zako1', hp:0.95, atk:1.00, cnt:0.65, roster:{shroom:'shroom',bat:'bat',cactus:'cactus',golem:'golem',bulb:'bulb'} },
+    { name:'まよいの森', boss:'treant', zako:'zako2', hp:1.35, atk:1.01, cnt:0.71, roster:{shroom:'donguri',bat:'fukuro',cactus:'cactus',golem:'kirikabu',bulb:'bulb'}, mix:{bulb:1.5}, tint:'#b5d6a8', mode:'multiply' },
+    { name:'しずくの湖', boss:'kraken', zako:'zako3', hp:1.40, atk:1.02, cnt:0.84, roster:{shroom:'kaeru',bat:'tobiuo',cactus:'teppou',golem:'golem',bulb:'kurage'}, mix:{bat:1.4}, tint:'#a9cdef', mode:'multiply' },
+    { name:'ほのおの火山', boss:'ifrit', zako:'zako4', hp:1.60, atk:1.04, cnt:0.85, roster:{shroom:'hinoko',bat:'bat',cactus:'yadokari',golem:'magma',bulb:'bulb'}, mix:{cactus:1.3}, tint:'#ffab80', mode:'multiply' },
+    { name:'こおりの雪原', boss:'fenrir', zako:'zako5', hp:1.60, atk:1.05, cnt:0.93, roster:{shroom:'shroom',bat:'usagi',cactus:'tsurara',golem:'yukidaruma',bulb:'kurage'}, mix:{golem:1.35}, tint:'#7f95ad', mode:'screen' },
+    { name:'いかずちの山', boss:'raiju', zako:'zako6', hp:2.00, atk:1.06, cnt:0.95, roster:{shroom:'donguri',bat:'itachi',cactus:'kumo',golem:'oni',bulb:'bulb'}, mix:{bat:1.25,cactus:1.25}, tint:'#a7a0d6', mode:'multiply' },
+    { name:'やみの墓所', boss:'lich', zako:'zako7', hp:2.70, atk:1.07, cnt:0.93, roster:{shroom:'honehei',bat:'hitodama',cactus:'cactus',golem:'kirikabu',bulb:'yurei'}, mix:{bulb:2.0,golem:1.2}, tint:'#7e6fa3', mode:'multiply' },
+    { name:'魔竜の城', boss:'dking', zako:'zako8', hp:1.80, atk:1.08, cnt:0.82, roster:{shroom:'honehei',bat:'itachi',cactus:'chibidora',golem:'yamikishi',bulb:'yurei'}, mix:{golem:1.2,cactus:1.15,bulb:1.5}, tint:'#c7848a', mode:'multiply' },
+    { name:'ねこのみやこ', ura:true, boss:'nekomaster', hp:6.006, atk:1.98, cnt:1.25, midHp:0.37, midAtk:0.5, zako:'zako9', tint:'#8a74d6', mode:'multiply',
       waves:[{'donguri': 2, 'fukuro': 1}, {'kaeru': 3, 'tobiuo': 1, 'teppou': 1}, {'hinoko': 4, 'usagi': 2, 'yadokari': 1, 'magma': 1}, {'honehei': 4, 'itachi': 3, 'kumo': 2, 'bulb': 1}, {'shroom': 5, 'hitodama': 3, 'chibidora': 2, 'yukidaruma': 2, 'yurei': 1}, {'donguri': 5, 'kaeru': 4, 'bat': 3, 'cactus': 2, 'kirikabu': 1, 'kurage': 1}, {'hinoko': 6, 'itachi': 5, 'yadokari': 3, 'magma': 3, 'yurei': 2}, {'mid': ['slimeking', 'treant', 'kraken', 'ifrit']}, {'honehei': 7, 'usagi': 5, 'tsurara': 4, 'yukidaruma': 4, 'bulb': 2}, {'kaeru': 8, 'tobiuo': 6, 'teppou': 4, 'oni': 4, 'kurage': 3}, {'hinoko': 9, 'hitodama': 7, 'kumo': 5, 'magma': 4, 'yurei': 3}, {'honehei': 10, 'itachi': 8, 'chibidora': 5, 'yamikishi': 5, 'yurei': 3}, {'mid': ['fenrir', 'raiju', 'lich', 'dking']}, {'donguri': 10, 'hitodama': 8, 'chibidora': 6, 'yamikishi': 6, 'oni': 3, 'yurei': 3}, {'boss': 1}] },   // 裏ステージ：WAVE 15。8と13は歴代ボスが中ボスで出る
   ],
 };
@@ -1295,7 +1295,7 @@ function auInit(){
     AU.se=c.createGain(); AU.se.gain.value=P&&P.se?.9:0; AU.se.connect(AU.master);
     const b=c.createBuffer(1,c.sampleRate,c.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
-    AU.noise=b; AU.next=c.currentTime+.05;
+    AU.noise=b; AU.next=c.currentTime+.05; setTimeout(musResume,0);
   }catch(e){AU.ctx=null;}
 }
 function tone(f,dur,type,vol,when=0,slide=null,dest){
@@ -1395,55 +1395,83 @@ const TRACKS={
           45,45,57,45,45,45,57,45, 41,41,53,41,41,41,53,41, 38,38,50,38,40,40,52,40, 40,40,52,40,40,0,40,0],
     drum:'k.hhs.h.k.khs.hh'},
 };
-/* ボス戦BGM：ボスごとの曲（ls〜le の間をくり返す。秒） */
-const BOSS_BGM={nekomaster:{ls:1.0,le:50.2308},slimeking:{ls:1.0,le:27.6674},treant:{ls:1.0,le:29.2327},kraken:{ls:1.0,le:21.57},ifrit:{ls:1.0,le:33.9135},fenrir:{ls:1.0,le:26.5982},raiju:{ls:1.0,le:30.9847},lich:{ls:1.0,le:20.984},dking:{ls:1.0,le:35.9078}};
-const BB={buf:{},load:{},src:null,gain:null,want:null};
-function bossBgmLoad(k){
-  if(!AU.ctx||!BOSS_BGM[k]||BB.buf[k]||BB.load[k]) return;
+/* ===== BGM =====
+   mp3の曲は ls〜le（秒）の間をくり返す。雑魚戦はステージごと（zako1〜9）、ボス戦はボスごと。
+   曲の切りかえは、前の曲をフェードアウトしてから次の曲をフェードインする（いきなり始まったり止まったりしない） */
+const MUSIC={nekomaster:{ls:1.0,le:50.2308,v:.62},slimeking:{ls:1.0,le:27.6674,v:.62},treant:{ls:1.0,le:29.2327,v:.62},kraken:{ls:1.0,le:21.57,v:.62},ifrit:{ls:1.0,le:33.9135,v:.62},fenrir:{ls:1.0,le:26.5982,v:.62},raiju:{ls:1.0,le:30.9847,v:.62},lich:{ls:1.0,le:20.984,v:.62},dking:{ls:1.0,le:35.9078,v:.62},zako1:{ls:2.857143,le:37.142857,v:.62},zako2:{ls:1.818186,le:38.181814,v:.62},zako3:{ls:3.52941,le:45.882358,v:.62},zako4:{ls:2.608685,le:36.521723,v:.62},zako5:{ls:3.809524,le:49.52381,v:.62},zako6:{ls:3.037982,le:51.645578,v:.62},zako7:{ls:3.870975,le:50.322585,v:.62},zako8:{ls:3.0,le:39.0,v:.62},zako9:{ls:3.157891,le:41.05263,v:.62}};
+const BB={buf:{},load:{},cur:null,want:undefined};
+const FADE={out:1.2,inMp3:1.6,inSeq:2.0};   // 秒：フェードアウト・mp3のフェードイン・ピコピコ曲のフェードイン
+function busNew(){const c=AU.ctx,gi=c.createGain(),go=c.createGain();gi.gain.value=.0001;gi.connect(go);go.connect(AU.bgm);return{gi,go};}
+function sCurve(g,from,to,t,dur){   // ゆるやかなS字の音量変化
+  const n=32,a=new Float32Array(n);
+  for(let i=0;i<n;i++){const e=.5-.5*Math.cos(Math.PI*i/(n-1));a[i]=Math.max(.0001,from+(to-from)*e);}
+  try{g.gain.setValueAtTime(a[0],t);g.gain.setValueCurveAtTime(a,t+.001,dur);}catch(e){try{g.gain.linearRampToValueAtTime(to,t+dur);}catch(_){}}
+}
+function musLoad(k){
+  if(!k||!AU.ctx||!MUSIC[k]||BB.buf[k]||BB.load[k]) return;
   BB.load[k]=fetch('bgm/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
     .then(b=>new Promise((res,rej)=>AU.ctx.decodeAudioData(b,res,rej)))
-    .then(buf=>{BB.buf[k]=buf;if(BB.want===k&&!BB.src)bossBgmStart(k);})
+    .then(buf=>{BB.buf[k]=buf;if(BB.want===k&&!(BB.cur&&BB.cur.k===k))musPlay(k,0);})
     .catch(()=>{BB.load[k]=null;});
 }
-function bossBgmStart(k){
-  bossBgmStop(); const buf=BB.buf[k]; if(!buf||!AU.ctx) return;
-  const s=AU.ctx.createBufferSource(), g=AU.ctx.createGain(), m=BOSS_BGM[k];
-  s.buffer=buf; s.loop=true; s.loopStart=m.ls; s.loopEnd=Math.min(m.le,buf.duration);
-  g.gain.value=.62; s.connect(g); g.connect(AU.bgm); s.start(); BB.src=s; BB.gain=g; BB.key=k;
+function musPlay(k,delay){   // k：mp3のキー、または '~home' などのピコピコ曲
+  const c=AU.ctx; if(!c||!k) return;
+  if(k[0]!=='~'&&!BB.buf[k]){musLoad(k);return;}   // 読みこめたらフェードインで始まる
+  const t=c.currentTime+.03+(delay||0), bus=busNew();
+  if(k[0]==='~'){
+    AU.seqBus=bus; AU.track=k.slice(1); AU.step=0; AU.next=t;
+    sCurve(bus.gi,.0001,1,t,FADE.inSeq); BB.cur={k,bus};
+  }else{
+    const m=MUSIC[k], buf=BB.buf[k], s=c.createBufferSource();
+    s.buffer=buf; s.loop=true; s.loopStart=m.ls; s.loopEnd=Math.min(m.le,buf.duration);
+    s.connect(bus.gi); s.start(t); sCurve(bus.gi,.0001,m.v||.62,t,FADE.inMp3); BB.cur={k,bus,src:s};
+  }
 }
-function bossBgmStop(){
-  if(!BB.src) return; const s=BB.src,g=BB.gain; BB.src=null; BB.key=null;
-  try{const t=AU.ctx.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);s.stop(t+.45);}catch(e){}
+function musStop(dur){
+  const cur=BB.cur; if(!cur||!AU.ctx) return; BB.cur=null;
+  const t=AU.ctx.currentTime+.01;
+  sCurve(cur.bus.go,1,.0001,t,dur);
+  if(cur.src){try{cur.src.stop(t+dur+.05);}catch(e){}}
+  setTimeout(()=>{if(AU.seqBus===cur.bus){AU.seqBus=null;AU.track=null;}try{cur.bus.go.disconnect();}catch(e){}},(dur+.25)*1000);
 }
-function setBgm(name){
-  const st=G&&stageDef(), all=st&&st.bgm;
-  const bk=st&&(name==='boss'||(all&&name==='battle'))?(all||st.boss):null;
-  if(st) bossBgmLoad(all||st.boss);   // 先に読みこんでおく
-  if(AU.track===name&&BB.want===bk) return;
-  AU.track=name; AU.step=0; BB.want=bk;
-  if(AU.ctx) AU.next=AU.ctx.currentTime+.08;
-  if(bk&&BB.buf[bk]){if(BB.key!==bk||!BB.src)bossBgmStart(bk);} else {bossBgmStop(); if(bk) bossBgmLoad(bk);}
+function musKey(name){
+  if(!name) return null;
+  if(name==='home') return '~home';
+  const st=G&&stageDef();
+  if(name==='boss') return st&&MUSIC[st.boss]?st.boss:'~boss';
+  if(name==='battle') return st&&MUSIC[st.zako]?st.zako:'~battle';
+  return '~'+name;
 }
+function setBgm(name,o){
+  const st=G&&stageDef(); if(st){musLoad(st.zako);musLoad(st.boss);}   // 先に読みこんでおく
+  const k=musKey(name); if(BB.want===k) return;
+  BB.want=k; if(!AU.ctx) return;
+  const had=!!BB.cur, out=(o&&o.out)||FADE.out;
+  musStop(out);
+  if(k) musPlay(k,had?out*.55:0);   // 前の曲が半分ほど消えたところで次の曲をフェードイン
+}
+function musResume(){if(BB.want&&!BB.cur)musPlay(BB.want,0);}   // 音の準備ができたとき
+
 function bgmStep(tr,step,t){
-  const c=AU.ctx, d=tr.drum[step%16];
+  const c=AU.ctx, d=tr.drum[step%16], OUT=AU.seqBus?AU.seqBus.gi:AU.bgm;
   if(step%2===0){
     const i=(step/2)%tr.lead.length, n=tr.lead[i], b=tr.bass[i%tr.bass.length], sp=60/tr.bpm/2;
-    if(n){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=mtof(n);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+sp*.95);o.connect(g);g.connect(AU.bgm);o.start(t);o.stop(t+sp);}
-    if(b){const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=mtof(b);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+sp*.9);o.connect(g);g.connect(AU.bgm);o.start(t);o.stop(t+sp);}
+    if(n){const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=mtof(n);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+sp*.95);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+sp);}
+    if(b){const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=mtof(b);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+sp*.9);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+sp);}
   }
-  if(d==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(AU.bgm);o.start(t);o.stop(t+.15);}
-  else if(d==='s'||d==='h'){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=d==='s'?'bandpass':'highpass';f.frequency.value=d==='s'?1800:7000;g.gain.setValueAtTime(d==='s'?.14:.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+(d==='s'?.12:.04));s.connect(f);f.connect(g);g.connect(AU.bgm);s.start(t,Math.random()*.5);s.stop(t+.13);}
+  if(d==='k'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(OUT);o.start(t);o.stop(t+.15);}
+  else if(d==='s'||d==='h'){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type=d==='s'?'bandpass':'highpass';f.frequency.value=d==='s'?1800:7000;g.gain.setValueAtTime(d==='s'?.14:.04,t);g.gain.exponentialRampToValueAtTime(.0001,t+(d==='s'?.12:.04));s.connect(f);f.connect(g);g.connect(OUT);s.start(t,Math.random()*.5);s.stop(t+.13);}
 }
 setInterval(()=>{
   const c=AU.ctx; if(!c||!AU.track||!P||!P.bgm||c.state!=='running') return;
-  if(BB.src) return;   // ボス曲(mp3)を流している間はピコピコ音を止める
+  if(!AU.seqBus) return;   // ピコピコ曲を流すときだけ
   const tr=TRACKS[AU.track], sp=60/tr.bpm/4;
   if(AU.next<c.currentTime-.5) AU.next=c.currentTime+.05;
   while(AU.next<c.currentTime+.15){bgmStep(tr,AU.step,AU.next);AU.next+=sp;AU.step=(AU.step+1)%(tr.lead.length*2);}
 },30);
 function applySound(){
   if(!AU.ctx) return;
-  AU.bgm.gain.value=P.bgm?.55:0; AU.se.gain.value=P.se?.9:0;
+  {const t=AU.ctx.currentTime,g=AU.bgm.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(P.bgm?.55:0,t+.35);} AU.se.gain.value=P.se?.9:0;
 }
 addEventListener('pointerdown',auInit,{capture:true});
 addEventListener('keydown',auInit,{capture:true});
@@ -3197,7 +3225,7 @@ function endRun(win){
   const sec=MIDS.find(t=>M[t].secret), unlock=false;
   if(unlock) P.owned[sec]={lv:1,n:1};
   P.coins+=coins; P.best=Math.max(P.best,G.cleared); P.run=null; P.sel=win?Math.min(C.STAGES.length,sg+1):sg; saveProfile();
-  setBgm(null); play(win?'win':'lose'); if(unlock) setTimeout(()=>play('unlock'),1200);
+  setBgm(null,{out:2.2}); play(win?'win':'lose'); if(unlock) setTimeout(()=>play('unlock'),1200);
   modal((win
     ?`${sprImg(boss,'big')}<h3>${stgLabel(sg)} クリア！</h3><p style="text-align:center">${E[boss].name}をたおした！</p>${first&&sg<NS?`<p style="text-align:center;color:var(--gold)">STAGE ${sg+1} に挑戦できるようになった</p>`:''}${first&&sg===NS?'<p style="text-align:center;color:var(--gold)">全ステージクリア！<br>……なにかの気配がする。裏ステージが開いた！</p>':''}${first&&sg>NS?'<p style="text-align:center;color:var(--gold)">裏ステージ制覇！</p>':''}<div class="coinup">+<span id="cu">0</span> コイン</div>${unlock?`<div class="skill" style="text-align:center;background:#fff3c4">${sprImg(sec,'" style="width:72px;height:72px')}<br>ひみつのキャラ「${M[sec].name}」（${CL[M[sec].cls].name}）が仲間になった！</div>`:'<p style="text-align:center;font-size:13px">ガチャで新しい仲間を見つけよう</p>'}<div class="mbtns"><button class="btn sub" data-m="home">ホームへ</button>${sg<NS?'<button class="btn" data-m="next">次のステージへ</button>':'<button class="btn" data-m="again">もう一度</button>'}</div>`
     :`${sprImg(G.deck[0],'big" style="animation:none;opacity:.6;transform:rotate(-12deg)')}<h3>全滅…</h3><p style="text-align:center">${stgLabel(sg)}・WAVE ${G.wave} でやられてしまった（${G.cleared}WAVEクリア）</p><div class="coinup">+<span id="cu">0</span> コイン</div><p style="font-size:13px">ヒント：かたいキャラを前に、遠距離と回復を後ろに。ガチャで同じキャラが出るとレベルが上がって強くなる</p><div class="mbtns"><button class="btn sub" data-m="home">ホームへ</button><button class="btn" data-m="again">もう一度</button></div>`),true);
