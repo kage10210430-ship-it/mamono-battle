@@ -585,15 +585,15 @@ const CONFIG = {
   ],
   // ステージ：boss＝WAVE 8 のボス、hp・atk＝ボスの体力・攻撃の倍率、cnt＝WAVE 1〜7 のモンスターの数の倍率、mix＝そのステージで多めに出るモンスター（回復役が多い・コウモリが多い…で、対策のちがう編成が必要になる）、tint＝背景の色合い
   STAGES: [
-    { name:'はじまりの草原', boss:'slimeking', zako:'zako1', bg:'bg1', hp:0.95, atk:1.00, cnt:0.65, roster:{shroom:'shroom',bat:'bat',cactus:'cactus',golem:'golem',bulb:'bulb'} },
-    { name:'まよいの森', boss:'treant', zako:'zako2', bg:'bg2', hp:1.35, atk:1.01, cnt:0.71, roster:{shroom:'donguri',bat:'fukuro',cactus:'cactus',golem:'kirikabu',bulb:'bulb'}, mix:{bulb:1.5}, tint:'#b5d6a8', mode:'multiply' },
-    { name:'しずくの湖', boss:'kraken', zako:'zako3', bg:'bg3', hp:1.40, atk:1.02, cnt:0.84, roster:{shroom:'kaeru',bat:'tobiuo',cactus:'teppou',golem:'golem',bulb:'kurage'}, mix:{bat:1.4}, tint:'#a9cdef', mode:'multiply' },
-    { name:'ほのおの火山', boss:'ifrit', zako:'zako4', bg:'bg4', hp:1.60, atk:1.04, cnt:0.85, roster:{shroom:'hinoko',bat:'bat',cactus:'yadokari',golem:'magma',bulb:'bulb'}, mix:{cactus:1.3}, tint:'#ffab80', mode:'multiply' },
-    { name:'こおりの雪原', boss:'fenrir', zako:'zako5', bg:'bg5', hp:1.60, atk:1.05, cnt:0.93, roster:{shroom:'shroom',bat:'usagi',cactus:'tsurara',golem:'yukidaruma',bulb:'kurage'}, mix:{golem:1.35}, tint:'#7f95ad', mode:'screen' },
-    { name:'いかずちの山', boss:'raiju', zako:'zako6', bg:'bg6', hp:2.00, atk:1.06, cnt:0.95, roster:{shroom:'donguri',bat:'itachi',cactus:'kumo',golem:'oni',bulb:'bulb'}, mix:{bat:1.25,cactus:1.25}, tint:'#a7a0d6', mode:'multiply' },
+    { name:'はじまりの草原', boss:'slimeking', zako:'zako1', bg:'bg1', hp:1.188, atk:1.250, cnt:0.65, roster:{shroom:'shroom',bat:'bat',cactus:'cactus',golem:'golem',bulb:'bulb'} },
+    { name:'まよいの森', boss:'treant', zako:'zako2', bg:'bg2', hp:1.647, atk:1.232, cnt:0.71, roster:{shroom:'donguri',bat:'fukuro',cactus:'cactus',golem:'kirikabu',bulb:'bulb'}, mix:{bulb:1.5}, tint:'#b5d6a8', mode:'multiply' },
+    { name:'しずくの湖', boss:'kraken', zako:'zako3', bg:'bg3', hp:1.708, atk:1.244, cnt:0.84, roster:{shroom:'kaeru',bat:'tobiuo',cactus:'teppou',golem:'golem',bulb:'kurage'}, mix:{bat:1.4}, tint:'#a9cdef', mode:'multiply' },
+    { name:'ほのおの火山', boss:'ifrit', zako:'zako4', bg:'bg4', hp:1.680, atk:1.092, cnt:0.85, roster:{shroom:'hinoko',bat:'bat',cactus:'yadokari',golem:'magma',bulb:'bulb'}, mix:{cactus:1.3}, tint:'#ffab80', mode:'multiply' },
+    { name:'こおりの雪原', boss:'fenrir', zako:'zako5', bg:'bg5', hp:1.968, atk:1.292, cnt:0.93, roster:{shroom:'shroom',bat:'usagi',cactus:'tsurara',golem:'yukidaruma',bulb:'kurage'}, mix:{golem:1.35}, tint:'#7f95ad', mode:'screen' },
+    { name:'いかずちの山', boss:'raiju', zako:'zako6', bg:'bg6', hp:2.880, atk:1.526, cnt:0.95, roster:{shroom:'donguri',bat:'itachi',cactus:'kumo',golem:'oni',bulb:'bulb'}, mix:{bat:1.25,cactus:1.25}, tint:'#a7a0d6', mode:'multiply' },
     { name:'やみの墓所', boss:'lich', zako:'zako7', bg:'bg7', hp:2.70, atk:1.07, cnt:0.93, roster:{shroom:'honehei',bat:'hitodama',cactus:'cactus',golem:'kirikabu',bulb:'yurei'}, mix:{bulb:2.0,golem:1.2}, tint:'#7e6fa3', mode:'multiply' },
     { name:'魔竜の城', boss:'dking', zako:'zako8', bg:'bg8', hp:1.80, atk:1.08, cnt:0.82, roster:{shroom:'honehei',bat:'itachi',cactus:'chibidora',golem:'yamikishi',bulb:'yurei'}, mix:{golem:1.2,cactus:1.15,bulb:1.5}, tint:'#c7848a', mode:'multiply' },
-    { name:'ねこのみやこ', ura:true, boss:'nekomaster', hp:6.006, atk:1.98, cnt:1.25, midHp:0.37, midAtk:0.5, zako:'zako9', bg:'bg9', tint:'#8a74d6', mode:'multiply',
+    { name:'ねこのみやこ', ura:true, boss:'nekomaster', hp:6.486, atk:2.138, cnt:1.25, midHp:0.37, midAtk:0.5, zako:'zako9', bg:'bg9', tint:'#8a74d6', mode:'multiply',
       waves:[{'donguri': 2, 'fukuro': 1}, {'kaeru': 3, 'tobiuo': 1, 'teppou': 1}, {'hinoko': 4, 'usagi': 2, 'yadokari': 1, 'magma': 1}, {'honehei': 4, 'itachi': 3, 'kumo': 2, 'bulb': 1}, {'shroom': 5, 'hitodama': 3, 'chibidora': 2, 'yukidaruma': 2, 'yurei': 1}, {'donguri': 5, 'kaeru': 4, 'bat': 3, 'cactus': 2, 'kirikabu': 1, 'kurage': 1}, {'hinoko': 6, 'itachi': 5, 'yadokari': 3, 'magma': 3, 'yurei': 2}, {'mid': ['slimeking', 'treant', 'kraken', 'ifrit']}, {'honehei': 7, 'usagi': 5, 'tsurara': 4, 'yukidaruma': 4, 'bulb': 2}, {'kaeru': 8, 'tobiuo': 6, 'teppou': 4, 'oni': 4, 'kurage': 3}, {'hinoko': 9, 'hitodama': 7, 'kumo': 5, 'magma': 4, 'yurei': 3}, {'honehei': 10, 'itachi': 8, 'chibidora': 5, 'yamikishi': 5, 'yurei': 3}, {'mid': ['fenrir', 'raiju', 'lich', 'dking']}, {'donguri': 10, 'hitodama': 8, 'chibidora': 6, 'yamikishi': 6, 'oni': 3, 'yurei': 3}, {'boss': 1}] },   // 裏ステージ：WAVE 15。8と13は歴代ボスが中ボスで出る
   ],
 };
