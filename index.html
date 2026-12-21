@@ -1469,7 +1469,7 @@ const TRACKS={
 /* ===== BGM =====
    mp3の曲は ls〜le（秒）の間をくり返す。雑魚戦はステージごと（zako1〜9）、ボス戦はボスごと。
    曲の切りかえは、前の曲をフェードアウトしてから次の曲をフェードインする（いきなり始まったり止まったりしない） */
-const MUSIC={nekomaster:{ls:65.217392,le:120.0,v:.62,file:'nekomaster2'},slimeking:{ls:1.0,le:27.6674,v:.62},treant:{ls:1.0,le:29.2327,v:.62},kraken:{ls:1.0,le:21.57,v:.62},ifrit:{ls:1.0,le:33.9135,v:.62},fenrir:{ls:1.0,le:26.5982,v:.62},raiju:{ls:1.0,le:30.9847,v:.62},lich:{ls:1.0,le:20.984,v:.62},dking:{ls:1.0,le:35.9078,v:.62},zako1:{ls:2.857143,le:37.142857,v:.62},zako2:{ls:1.818186,le:38.181814,v:.62},zako3:{ls:3.52941,le:45.882358,v:.62},zako4:{ls:2.608685,le:36.521723,v:.62},zako5:{ls:3.809524,le:49.52381,v:.62},zako6:{ls:3.037982,le:51.645578,v:.62},zako7:{ls:3.870975,le:50.322585,v:.62},zako8:{ls:3.0,le:39.0,v:.62},zako9:{ls:3.157891,le:41.05263,v:.62}};
+const MUSIC={nekomaster:{ls:102.0,le:193.5,v:.62,file:'nekomaster3'},slimeking:{ls:1.0,le:27.6674,v:.62},treant:{ls:1.0,le:29.2327,v:.62},kraken:{ls:1.0,le:21.57,v:.62},ifrit:{ls:1.0,le:33.9135,v:.62},fenrir:{ls:1.0,le:26.5982,v:.62},raiju:{ls:1.0,le:30.9847,v:.62},lich:{ls:1.0,le:20.984,v:.62},dking:{ls:1.0,le:35.9078,v:.62},zako1:{ls:2.857143,le:37.142857,v:.62},zako2:{ls:1.818186,le:38.181814,v:.62},zako3:{ls:3.52941,le:45.882358,v:.62},zako4:{ls:2.608685,le:36.521723,v:.62},zako5:{ls:3.809524,le:49.52381,v:.62},zako6:{ls:3.037982,le:51.645578,v:.62},zako7:{ls:3.870975,le:50.322585,v:.62},zako8:{ls:3.0,le:39.0,v:.62},zako9:{ls:3.157891,le:41.05263,v:.62}};
 const BB={buf:{},load:{},cur:null,want:undefined};
 const FADE={out:1.2,inMp3:1.6,inSeq:2.0};   // 秒：フェードアウト・mp3のフェードイン・ピコピコ曲のフェードイン
 function busNew(){const c=AU.ctx,gi=c.createGain(),go=c.createGain();gi.gain.value=.0001;gi.connect(go);go.connect(AU.bgm);return{gi,go};}
@@ -3216,13 +3216,13 @@ function nekoNamePlate(tt,fade,fh){
   ctx.restore();
 }
 /* ===== ねこますたー登場（曲「怒りの日」に合わせる） =====
-   前奏（曲の0〜10.4秒）：鐘が鳴るたびに奥の行灯から順に消え、詩が一行ずつ浮かぶ。花は黒ずんで散り、月は紅に染まる。
+   前奏（曲の0〜10.5秒）：鐘が鳴るたびに奥の行灯から順に消え、詩が一行ずつ浮かぶ。花は黒ずんで散り、月は紅に染まる。
      心臓の鼓動が速くなり、御簾の向こうで金の目がひらく → 瞳が細まり、真っ暗で無音の「間」
-   10.43秒（一撃目）：紅い一閃で御簾が切り裂かれ、ねこますたーが姿をあらわす（行灯は青い鬼火でともり直す）
+   10.5秒（一撃目＝原曲の1小節目）：紅い一閃で御簾が切り裂かれ、ねこますたーが姿をあらわす（行灯は青い鬼火でともり直す）
    2撃目で名前、4撃目で落款。画面の時間は曲の再生位置そのもの（音楽とずれない）。タップで一撃目まで、もう一度で最後まで */
-const NK={hit:10.434785,bar:2.608696,bells:[1.3043,3.9130,6.5217],
-  beats:[5.2174,5.4620,6.5217,6.7663,7.8261,8.0217,8.4783,8.6739,9.1304,9.2935,9.6196,9.7826],
-  lines:['灯は消え','花は散り','月は紅に'],dur:15.3};
+const NK={hit:10.5,bar:1.5,bells:[1.5,4.125,6.75],dark:9.75,
+  beats:[5.25,5.50125,6.75,7.00125,7.875,8.0625,8.4375,8.625,9.0,9.15,9.45,9.6],
+  lines:['灯は消え','花は散り','月は紅に'],dur:15.0};   // 曲（♩=160）の前奏の鐘・鼓動・無音の始まり、一撃目の時刻
 NK.ham=[0,1,2,3].map(i=>NK.hit+i*NK.bar/2);
 const FUDE='"NekoFude","Yu Mincho","Hiragino Mincho ProN",serif';
 const nkL=(a,b,k)=>a+(b-a)*k;
@@ -3429,12 +3429,12 @@ function drawIntroNeko2(I,b){
   let pu=0; NK.beats.forEach((bt,i)=>{if(t>=bt) pu+=Math.exp(-(t-bt)*7)*(.35+.06*i);});
   if(pre&&pu>0){const g=ctx.createRadialGradient(W/2,fh/2,fh*.2,W/2,fh/2,fh*.75);g.addColorStop(0,'rgba(150,0,20,0)');g.addColorStop(1,`rgba(150,0,20,${Math.min(.7,pu)})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,fh);}
   // 月（御簾の向こう）
-  const red=pre?clamp((t-5.0)/2.8,0,1):1, mA=pre?clamp((t+.4)/1.2,0,1):1;
+  const red=pre?clamp((t-NK.beats[0]+.25)/2.8,0,1):1, mA=pre?clamp((t+.4)/1.2,0,1):1;
   ctx.save();if(pre||tt<.05){ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();}
   nkMoon(bx,cy-u*.05,u*(pre?1.35:1.42),red,mA*fade*(pre?1:.82),Math.min(1,pu));
   ctx.restore();
   // 御簾の向こうの影（黒いねこますたー）
-  if(pre){const sa=clamp((t-6.4)/2.2,0,1);
+  if(pre){const sa=clamp((t-NK.bells[2]+.12)/2.2,0,1);
     if(sa>0){ctx.save();ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();ctx.filter='brightness(0)';ctx.globalAlpha=sa*.92;
       drawChar(b,b.type,S,{y:b.y,front:1,pose:0});ctx.filter='none';ctx.globalAlpha=1;ctx.restore();}}
   // 行灯（奥→中→手前の順に消える。一撃目で青い鬼火がともる）
@@ -3449,19 +3449,19 @@ function drawIntroNeko2(I,b){
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,200,120,${.3*(1-q)})`;ctx.lineWidth=Math.max(1,u*.05*(1-q));
     ctx.beginPath();ctx.ellipse(bx,band,W*.85*easeOut(q),W*.32*easeOut(q),0,0,Math.PI);ctx.stroke();ctx.restore();});
   // 花びら
-  const dark=pre?clamp((t-3.9)/3.9,0,1):1, pull=pre?clamp((t-7.9)/1.8,0,1):0;
+  const dark=pre?clamp((t-NK.bells[1])/3.9,0,1):1, pull=pre?clamp((t-NK.beats[4])/1.8,0,1):0;
   nkPetals(t,fh,fade*clamp((t+.6)/1,0,1)*(pre?1:.7),dark,pull,bx,cy);
   // 琴の駆け上がり：金の粉がのぼる
-  if(pre&&t>6.4&&t<8.6) for(let i=0;i<22;i++){const q=(t-6.52-i*.055)/1.3; if(q<=0||q>=1) continue;
+  if(pre&&t>NK.bells[2]-.1&&t<NK.bells[2]+2.1) for(let i=0;i<22;i++){const q=(t-NK.bells[2]-i*.055)/1.3; if(q<=0||q>=1) continue;
     const x=nkL(W*hash(i,41),bx+(hash(i,42)-.5)*u*2,q), y=nkL(fh*.9,yb,easeOut(q));
     ctx.save();ctx.globalCompositeOperation='lighter';bloom(x,y,u*.12,'255,210,110',.8*(1-q));ctx.restore();}
   // 御簾（前奏のあいだ）／一撃目で切り裂かれて落ちる
   const sl=[x1+u*.6,band-u*.3,x0-u*.6,yb+u*.9];
   if(pre){
     nkMisuShape(x0,x1,yb,band,red*mA,bx,cy);
-    const op=easeOut(clamp((t-7.83)/1.5,0,1)), slit=clamp((t-9.62)/.16,0,1), hot=Math.min(1,pu), ea=clamp((10.15-t)/.25,0,1);
+    const op=easeOut(clamp((t-NK.beats[4])/1.5,0,1)), slit=clamp((t-NK.dark+.16)/.16,0,1), hot=Math.min(1,pu), ea=clamp((NK.dark+.37-t)/.25,0,1);
     nkEyes(bx,cy,mw*.34,mw*.42,op,Math.max(.25,slit),ea,hot);
-    if(t>9.78&&t<10.1){ctx.save();ctx.globalCompositeOperation='lighter';flare(bx,cy,u*2.4,'255,220,120',Math.sin(clamp((t-9.78)/.32,0,1)*Math.PI));ctx.restore();}
+    if(t>NK.dark&&t<NK.dark+.32){ctx.save();ctx.globalCompositeOperation='lighter';flare(bx,cy,u*2.4,'255,220,120',Math.sin(clamp((t-NK.dark)/.32,0,1)*Math.PI));ctx.restore();}
     // 竹ひごの影を目の上にも
     ctx.save();ctx.beginPath();ctx.rect(x0,band,x1-x0,yb-band);ctx.clip();ctx.fillStyle='rgba(30,14,6,.35)';
     for(let y=band;y<yb;y+=Math.max(2,u*.11))ctx.fillRect(x0,y,x1-x0,Math.max(1,u*.022));ctx.restore();
@@ -3492,11 +3492,11 @@ function drawIntroNeko2(I,b){
     const pt0=NK.ham[1]-H0; if(tt>pt0) nkNamePlate(tt-pt0,fade,fh,NK.ham[3]-NK.ham[1]);
   }
   // 詩（縦書き、右の行から）
-  if(pre){const la=clamp((9.6-t)/.5,0,1), sz=Math.min(u*.58,W*.1), y0=fh*.36;
+  if(pre){const la=clamp((NK.dark-.18-t)/.5,0,1), sz=Math.min(u*.58,W*.1), y0=fh*.36;
     NK.lines.forEach((s,i)=>nkVert(s,W/2+(1-i)*sz*1.35,y0,sz,NK.bells[i]+.12,t,la*fade));}
   // 無音の「間」：真っ暗
-  if(pre&&t>9.78){const k=clamp((t-9.78)/.1,0,1);ctx.fillStyle=`rgba(0,0,0,${k})`;ctx.fillRect(0,0,W,fh);
-    if(t<10.15){const op=1,ea=clamp((10.15-t)/.3,0,1);nkEyes(bx,cy,mw*.34,mw*.42,op*(1-clamp((t-9.95)/.2,0,1)*.9),1,ea,1);}}
+  if(pre&&t>NK.dark){const k=clamp((t-NK.dark)/.1,0,1);ctx.fillStyle=`rgba(0,0,0,${k})`;ctx.fillRect(0,0,W,fh);
+    if(t<NK.dark+.37){const op=1,ea=clamp((NK.dark+.37-t)/.3,0,1);nkEyes(bx,cy,mw*.34,mw*.42,op*(1-clamp((t-NK.dark-.17)/.2,0,1)*.9),1,ea,1);}}
 }
 
 function drawIntroNeko(I,b){
