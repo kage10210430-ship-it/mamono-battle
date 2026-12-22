@@ -1610,16 +1610,17 @@ function musStop(dur){
   if(cur.src){try{cur.src.stop(t+dur+.05);}catch(e){}}
   setTimeout(()=>{if(AU.seqBus===cur.bus){AU.seqBus=null;AU.track=null;}try{cur.bus.go.disconnect();}catch(e){}},(dur+.25)*1000);
 }
+const midMus=w=>{const L=((wavesOf()[w-1]||{}).mid||[]).filter(k=>MUSIC[k]);return L[L.length-1];};
 function musKey(name){
   if(!name) return null;
   if(name==='home') return '~home';
   const st=G&&stageDef();
-  if(name==='boss') return st&&MUSIC[st.boss]?st.boss:'~boss';
+  if(name==='boss'){const md=st&&isMidWave(G.wave)&&midMus(G.wave);return md||(st&&MUSIC[st.boss]?st.boss:'~boss');}
   if(name==='battle') return st&&MUSIC[st.zako]?st.zako:'~battle';
   return '~'+name;
 }
 function setBgm(name,o){
-  const st=G&&stageDef(); if(st){musLoad(st.zako);musLoad(st.boss);}   // 先に読みこんでおく
+  const st=G&&stageDef(); if(st){musLoad(st.zako);musLoad(st.boss);for(const w of [G.wave,G.wave+1])if(isMidWave(w))musLoad(midMus(w));}   // 先に読みこんでおく
   const k=musKey(name); if(BB.want===k) return;
   BB.want=k; if(!AU.ctx) return;
   const had=!!BB.cur, out=(o&&o.out)||FADE.out;
