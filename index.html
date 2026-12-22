@@ -190,7 +190,7 @@ img{object-fit:contain}
   <div class="stginfo"><small id="stgTitle">ボス</small><b id="stgBoss">？？？</b><p id="stgDesc"></p></div>
  </div>
  <div class="stglist" id="stgList"></div>
- <div class="stgfoot"><button class="btn" id="stgGo"><b>出撃</b><small id="stgGoS"></small></button></div>
+ <div class="stgfoot"><button class="btn" id="stgTut" hidden>あそびかたを見ながら出撃</button><button class="btn" id="stgGo"><b>出撃</b><small id="stgGoS"></small></button></div>
 </section>
 
 <!-- ===== ガチャ ===== -->
@@ -433,6 +433,32 @@ img{object-fit:contain}
  </nav>
 </section>
 
+<style>
+/* ===== ステージ1のチュートリアル ===== */
+#tut{position:absolute;inset:0;z-index:26;pointer-events:none;display:none}
+#tut.on{display:block}
+#tut>svg.dim{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s}
+#tut.show>svg.dim{opacity:1}#tut.soft>svg.dim .bk{fill-opacity:0}
+#tut .rg rect{fill:none;stroke:#ffd84a;stroke-width:4;animation:turg 1s ease-in-out infinite}
+@keyframes turg{0%,100%{stroke-opacity:1;stroke-width:4}50%{stroke-opacity:.45;stroke-width:7}}
+.tubox{position:absolute;left:10px;right:10px;max-width:440px;margin:0 auto;display:flex;gap:10px;align-items:center;padding:11px 14px 12px 8px;background:var(--cream);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink),0 10px 24px rgba(0,0,0,.35);opacity:0;transform:translateY(8px) scale(.97);transition:opacity .2s,transform .2s;pointer-events:auto;color:var(--ink)}
+#tut.show .tubox{opacity:1;transform:none}
+.tubox .tuface{position:relative;flex:none;width:86px;align-self:stretch;min-height:84px;margin:-26px 0 -12px -4px;overflow:hidden;border-radius:0 0 0 12px}.tubox .tuface img{position:absolute;left:50%;top:0;width:196px;height:196px;margin-left:-98px;max-width:none}
+.tubox div.tutx{flex:1}.tubox small{display:inline-block;padding:0 9px;margin:0 0 4px;border-radius:9px;background:var(--pink);color:#fff;font-size:12px;line-height:1.6}
+.tubox p{margin:0;font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}.tubox p em{font-style:normal;color:#d0286e}
+.tubtn{display:flex;gap:8px;margin-top:9px}.tubtn:empty{display:none}
+.tubtn .btn{flex:1;min-height:44px;font-size:16px;padding:4px 6px;white-space:nowrap}.tubtn .btn.sub{flex:0 0 40%;font-size:15px;background:#fff;color:var(--ink);text-shadow:none}
+#tut.no .tubox{animation:tuno .28s}@keyframes tuno{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
+#tuSkip{position:absolute;right:10px;padding:8px 14px;border:2px solid rgba(255,255,255,.8);border-radius:99px;background:rgba(30,20,50,.8);color:#fff;font-size:13px;pointer-events:auto}
+#tuHand{position:absolute;left:0;top:0;width:58px;height:62px;margin:-6px 0 0 -19px;transform-origin:19px 6px;opacity:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));will-change:transform}
+#sBattle.tuon #msg{opacity:0}
+.stgfoot{display:grid;gap:8px}#stgTut{min-height:44px;font-size:15px;background:#fff;color:var(--ink);text-shadow:none}
+</style>
+<div id="tut" aria-live="polite"><svg class="dim" aria-hidden="true"><defs><mask id="tuM"><rect width="100%" height="100%" fill="#fff"/><g id="tuH"></g></mask></defs><rect class="bk" width="100%" height="100%" fill="#0c0820" fill-opacity=".62" mask="url(#tuM)"/><g class="rg" id="tuR"></g></svg>
+ <div class="tubox" id="tuBox"><div class="tuface"><img alt="" id="tuImg"></div><div class="tutx"><small id="tuName"></small><p id="tuTxt"></p><span class="tubtn" id="tuBtn"></span></div></div>
+ <button id="tuSkip">スキップ</button>
+ <svg id="tuHand" viewBox="0 0 58 62" aria-hidden="true"><path d="M19 4c4.200 0 6.500 3 6.500 7v15c1.200-1.500 2.800-2.200 4.600-2.200 2.700 0 4.700 1.600 5.400 4 1.100-1 2.500-1.500 4-1.500 2.800 0 4.900 1.800 5.300 4.400.9-.5 1.900-.8 3-.8 3.700 0 6 2.700 6 6.300V44c0 9-6.600 15-15.500 15H31c-6 0-10-2.600-13-7.400L7.800 36.500c-2-3.200-1.300-6.500 1.300-8.200 2.300-1.500 5-1 7 1.300V11c0-4 1.200-7 2.900-7z" transform="translate(1 -1)" fill="#fff" stroke="#3a2a4a" stroke-width="3" stroke-linejoin="round"/><path d="M26.500 26v9M36.500 28v8M45.800 31v7" stroke="#3a2a4a" stroke-width="2.400" stroke-linecap="round" fill="none"/></svg>
+</div>
 <div class="gfx" id="gfx"></div>
 <div class="modal" id="modal"><div class="mcard" id="mcard"></div></div>
 </div>
@@ -729,7 +755,7 @@ function summon(){
   if(i<0) return {ok:false,msg:'手持ちがいっぱい。フィールドに出すか、重ねるか、売却しよう'};
   G.money-=C.SUMMON_COST;
   // 編成の5体から毎回まったくのランダム（かたよりも楽しさのうち）
-  const v=makeUnit(G.deck[rnd(G.deck.length)]); G.bench[i]=v;
+  const v=makeUnit(G.tq&&G.tq.length?G.tq.shift():G.deck[rnd(G.deck.length)]); G.bench[i]=v;
   return {ok:true,at:i,msg:`${M[v.type].name}（${CL[M[v.type].cls].name}）が来てくれた！`};
 }
 function buySlot(){
@@ -1972,7 +1998,7 @@ let screen='home';
 function show(name){
   screen=name;
   for(const s of document.querySelectorAll('.scr')) s.classList.toggle('on',s.id==='s'+name[0].toUpperCase()+name.slice(1));
-  refreshScreen(); if(name==='home')homeIn();
+  refreshScreen(); if(name!=='battle')tutEnd(); if(name==='home')homeIn();
   setBgm(name==='battle'?(G&&(isBossWave(G.wave)||isMidWave(G.wave))?'boss':'battle'):'home');
 }
 function refreshScreen(){
@@ -2119,7 +2145,7 @@ function renderStage(){
   $('stgList').innerHTML=S.slice(0,NSV()).map((x,i)=>{const k=i+1,c=k<=P.sclear,o=stageOpen(k);
     return `<button class="${c?'clr':o?'':'lock'}${x.ura?' ura':''}${k===n?' on':''}" data-s="${k}" aria-label="ステージ${k}">${x.ura?x.tag||'裏':k}${c?'<i>★</i>':o?'':'<i>🔒</i>'}</button>`;}).join('');
   $('stgPrev').disabled=n<=1; $('stgNext').disabled=n>=NSV(); $('stgList').style.setProperty('--n',NSV()>9?6:NSV()); $('stgList').classList.toggle('two',NSV()>9);
-  const go=$('stgGo'); go.disabled=!open;
+  const go=$('stgGo'); go.disabled=!open; $('stgTut').hidden=!(n===1&&P.tut&&P.tut.main);
   $('stgGoS').textContent=!open?'まだ挑戦できない':P.deck.length<C.DECK_SIZE?`編成をあと${C.DECK_SIZE-P.deck.length}体えらぼう`:clr?'クリアずみ・もう一度挑戦':'このステージに挑戦';
 }
 function moveStage(d){const n=clamp(selStage+d,1,NSV());if(n===selStage)return;selStage=n;play('tap');renderStage();}
@@ -2297,7 +2323,7 @@ function enterBattle(){
   if(!SPR_DONE||!moreOk()){waitSheets(enterBattle);return;}
   nkLoad(!!(stageDef()&&stageDef().boss==='nekomaster')); bkLoad(stageDef()&&stageDef().boss);
   speed=1; drag=null; show('battle'); resize();
-  setMsg(G.wave===1&&!G.units.length?'まずは「召喚」→ 手持ちのキャラを下のエリアへドラッグ！':`WAVE ${G.wave} の敵：${preview(G.wave)}`);
+  tutStart(); if(!TU.m) setMsg(G.wave===1&&!G.units.length?'まずは「召喚」→ 手持ちのキャラを下のエリアへドラッグ！':`WAVE ${G.wave} の敵：${preview(G.wave)}`);
 }
 function saveRun(){if(G&&G.phase==='prep'){P.run=serializeRun();saveProfile();}}
 $('bBack').onclick=()=>{if(G.phase==='battle')return;play('tap');if(G.phase==='prep')saveRun();else closeModal();show('home');};
@@ -4947,7 +4973,7 @@ cv.addEventListener('pointerup',ev=>{
     return;
   }
   if(G.phase!=='prep') return;
-  const res=dropUnit(d.from,targetAt(d.x,d.y));
+  drag=d; const to=tuTo(targetAt(d.x,d.y)); drag=null; const res=dropUnit(d.from,to);
   if(res.msg) setMsg(res.msg);
   if(res.merge){const t=res.unit;let x=t.x,y=t.y;const bi=G.bench.indexOf(t);if(bi>=0){const [bx,by,bw,bh]=benchRect(bi);x=(bx+bw/2)/u;y=(by+bh/2)/u;}
     const T=t.star; fxMerge(x,y,T,t,bi); t.hit=.5;
@@ -5003,6 +5029,104 @@ $('bGo').onclick=()=>{
     setBgm(isBossWave(G.wave)||isMidWave(G.wave)?'boss':'battle');
   }else if(G.phase==='battle'){if(noFast()){play('deny');return;}speed=speed===1?2:1;play('tap');}
 };
+/* ===== ステージ1のチュートリアル =====
+   はじめてステージ1に入ったとき、聖女セシリアが、さわる所を光らせながら順番に教える。
+   P.tut：もう教えたこと（main＝基本の流れ／merge・speed・role・god・boss・warn＝その場面が来たときの一言） */
+const TU={cur:null,i:0,t:0,frz:0,n:null,key:'',skip:0,box:''};
+const TUALL={main:1,merge:1,speed:1,role:1,god:1,boss:1,warn:1};
+const tuP=()=>P.tut&&typeof P.tut==='object'?P.tut:(P.tut={}), tuMain=()=>!!(TU.cur&&TU.cur.main);
+const tuEl=id=>{const r=$(id).getBoundingClientRect();return [r.left,r.top,r.width,r.height];};
+const tuBen=i=>{const [x,y,w,h]=benchRect(i),r=cv.getBoundingClientRect();return [r.left+x,r.top+y,w,h];};
+const tuAt=(x,y,r=.55)=>{const c=cv.getBoundingClientRect();return [c.left+(x-r)*u,c.top+(y-r)*u,2*r*u,2*r*u];};
+const tuPair=()=>{const B=G.bench;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)if(canMerge(B[i],B[j]))return [i,j];return null;};
+const tuCnt=()=>G.units.length+G.bench.filter(Boolean).length, tuS2=()=>[...G.units,...G.bench].some(v=>v&&v.star>1);
+const tuFst=()=>{let b=-1;G.bench.forEach((v,i)=>{if(v&&(b<0||(M[v.type].kind==='melee')>(M[G.bench[b].type].kind==='melee')))b=i;});return b;};   // 前に立つ仲間から
+function tuSpot(v){   // 置くとよい場所：近づいて戦う仲間は前、ほかは後ろ
+  const L=v&&M[v.type].kind==='melee'?[[FW*.5,DEPLOY_TOP+.75],[FW*.28,DEPLOY_TOP+.75],[FW*.72,DEPLOY_TOP+.75]]:[[FW*.3,FH-.75],[FW*.7,FH-.75],[FW*.5,FH-.75]];
+  return L.find(([x,y])=>!G.units.some(w=>Math.hypot(w.x-x,w.y-y)<.8))||L[0];
+}
+const tuWave=()=>G.phase==='prep'&&!G.intro&&!G.fx.some(f=>f.k==='banner');
+const tuHero=()=>{let b=null;for(const v of alive())if(!b||v.y>b.y)b=v;return b;};
+const TUS=[   // 基本の流れ
+  {id:'hi',skip:()=>tuCnt()>0,t:'ようこそ！|わたしは|セシリア。|まものの|大群から、|いっしょに|国を|守ろう。|あそびかたを|教えるね',btn:'はじめる',sub:'スキップ'},
+  {id:'sum1',done:()=>tuCnt()>=1,tgt:()=>[tuEl('bSum')],t:'まずは|<em>「召喚」</em>。|コアを|3つ使って、|仲間を|1人|よぶよ'},
+  {id:'sum2',w:.9,done:()=>tuCnt()>=2||tuS2()||G.money<3,tgt:()=>[tuEl('bSum')],t:'来てくれた！|もう1回、|召喚して|みよう'},
+  {id:'merge',w:.9,skip:()=>!tuPair(),done:()=>!tuPair(),tgt:()=>{const p=tuPair();return p?[tuBen(p[1]),tuBen(p[0])]:[];},drag:1,to:t=>t.k==='b'&&!!drag&&canMerge(drag.v,G.bench[t.i]),t:'同じ仲間が|2人|そろったね。|ドラッグして|<em>重ねると|合体</em>！|<span style="white-space:nowrap">★がふえて</span>|強くなるよ'},
+  {id:'put1',w:1.5,done:()=>G.units.length>=1,tgt:()=>{const i=tuFst();return i<0?[]:[tuBen(i),tuAt(...tuSpot(G.bench[i]),.7)];},drag:1,to:t=>t.k==='f',t:'強くなった！|こんどは|下の|エリアへ|ドラッグして、|<em>戦場に|出そう</em>'},
+  {id:'sum3',w:.4,done:()=>G.money<C.SUMMON_COST||tuCnt()>=G.slots,tgt:()=>[tuEl('bSum')],t:'残りの|コアで、|あと2人|<em>召喚</em>しよう'},
+  {id:'put3',w:.9,done:()=>G.units.length>=G.slots||tuFst()<0,tgt:()=>{const i=tuFst();return i<0?[]:[tuBen(i),tuAt(...tuSpot(G.bench[i]),.7)];},drag:1,to:t=>t.k==='f',t:'みんなも|出そう。|がんじょうな|仲間は|<em>前</em>、|遠くから|こうげきする|仲間は|<em>後ろ</em>が|おすすめ'},
+  {id:'go',w:.4,done:()=>G.phase!=='prep',tgt:()=>[tuEl('bGo')],t:'準備が|できたね。|<em>「開始」</em>で|バトルだ！'},
+  {id:'move',pre:()=>G.phase==='battle'&&G.bt>1.3&&alive().length>0,frz:1,done:()=>G.phase!=='battle'||alive().some(v=>v.order),tgt:()=>{const v=tuHero();return v?[tuAt(v.x,v.y),tuAt(v.x>FW/2?v.x-1.3:v.x+1.3,clamp(v.y-.5,1,FH-.6))]:[];},grab:()=>alive().map(v=>tuAt(v.x,v.y)),drag:1,t:'仲間は|自動で|たたかうよ。|<em>ドラッグすると、|動く場所を|指示</em>|できるの。|ためしに|動かしてみて'},
+  {id:'slot',pre:()=>tuWave()&&G.wave>=2,skip:()=>G.money<slotCost(),done:()=>G.slots>C.START_SLOTS,tgt:()=>[tuEl('bSlot'),tuEl('money')],one:1,t:'勝った！|コアが|もらえたよ。|<em>「枠を増やす」</em>を|押すと、|戦場に|出せる|人数が|ふえるの'},
+  {id:'end',w:.5,pre:()=>tuWave()&&G.wave>=2,t:'あとは|<em>召喚→合体→配置</em>の|くりかえし。|WAVE 8の|ボスを|たおせば|クリアだよ。|がんばって！',btn:'わかった'}];
+const TUT1=[   // その場面が来たら、1回だけ
+  {id:'boss',when:()=>tuWave()&&isBossWave(G.wave),t:'いよいよ|ボス！|大技の|前に|<em>赤い輪の|予告</em>が|出るよ。|見えたら、|中にいる|仲間を|ドラッグして|外へ|にがしてね',btn:'わかった'},
+  {id:'merge',when:()=>tuWave()&&G.wave>=2&&hasMergePair(),done:()=>!hasMergePair()||G.phase!=='prep',tgt:()=>[tuEl('bGod')],t:'手持ちに|同じ仲間が|いるね。|<em>「自動合体」</em>を|押すと、|まとめて|合体できるよ',btn:'あとで'},
+  {id:'role',when:()=>tuWave()&&G.wave>=3&&G.wave<8,t:'<em>役割が|ちがう|仲間</em>を|多く|出すほど、|みんなの|力が|上がって、|受ける|ダメージも|へるよ。|いろいろ|組み合わせて|みてね',btn:'わかった'},
+  {id:'warn',frz:1,when:()=>!!tuWarn(),done:()=>G.phase!=='battle'||alive().some(v=>v.order),tgt:()=>{const f=tuWarn();if(!f)return [];const v=f.v;return [tuAt(v.x,v.y),tuAt(...tuOut(f.f,v)),tuAt(f.f.x,f.f.y,f.f.r)];},grab:()=>alive().map(v=>tuAt(v.x,v.y)),drag:1,t:'これが|大技の|予告！|<em>赤い輪の|外</em>へ、|仲間を|ドラッグして|にがそう',btn:'わかった'},
+  {id:'god',frz:1,when:()=>G.phase==='battle'&&!G.godUsed&&G.bt>2&&tuHp()<.5,done:()=>G.godUsed||G.phase!=='battle',tgt:()=>[tuEl('bGod')],t:'ピンチの|ときは|<em>「神の力」</em>！|天の雷が、|敵みんなに|落ちるよ。|使えるのは、|1回の|冒険で|1度だけ',btn:'とっておく'},
+  {id:'speed',soft:4.8,when:()=>G.phase==='battle'&&G.wave>=2&&G.bt>1.2&&!isBossWave(G.wave),done:()=>G.phase!=='battle'||speed>1,tgt:()=>[tuEl('bGo')],t:'<em>「速さ」</em>を|押すと、|2倍の|速さで|進むよ'}];
+const tuHp=()=>{let a=0,b=0;for(const v of G.units){a+=Math.max(0,v.dead?0:v.hp);b+=maxHp(v);}return b?a/b:1;};
+function tuWarn(){if(G.phase!=='battle'||!isBossWave(G.wave))return null;for(const f of G.fx)if(f.k==='warn'&&f.t>.1)for(const v of alive())if(Math.hypot(v.x-f.x,v.y-f.y)<f.r)return {f,v};return null;}
+function tuOut(f,v){let b=null,bd=-9;for(let i=0;i<12;i++){const a=i*.5236,x=f.x+Math.cos(a)*(f.r+.75),y=f.y+Math.sin(a)*(f.r+.75);if(x<.5||x>FW-.5||y<1||y>FH-.5)continue;const d=-Math.hypot(x-v.x,y-v.y);if(d>bd){bd=d;b=[x,y];}}return b||[v.x,clamp(v.y+1.5,1,FH-.6)];}
+/* ---- 始める・進める ---- */
+function tutStart(){   // バトル画面に入ったとき
+  tutEnd(); if(!G||G.stage!==1) return; const p=tuP();
+  if(p.main||G.wave>1) {if(G.wave>1&&!p.main){p.main=1;saveProfile();} return;}
+  if(G.money<=C.START_MONEY&&!p.main){   // はじめの4回だけ、教えやすい順番で来てもらう
+    const k=(...a)=>G.deck.find(t=>a.includes(M[t].kind)), a=G.deck.includes('knight')?'knight':k('melee')||G.deck[0], b=G.deck.find(t=>t!==a&&['shot','magic'].includes(M[t].kind))||G.deck.find(t=>t!==a), c=G.deck.find(t=>t!==a&&t!==b&&M[t].kind==='heal')||G.deck.find(t=>t!==a&&t!==b);
+    G.tq=[a,a,b,c].slice(Math.round((C.START_MONEY-G.money)/C.SUMMON_COST)); }
+  TU.i=0; TU.m=1; TU.t=0;
+}
+function tutEnd(){TU.cur=null;TU.m=0;TU.frz=0;TU.n=null;TU.key='';const e=$('tut');if(e)e.classList.remove('on','show','soft');$('sBattle').classList.remove('tuon');}
+function tuShow(s){
+  TU.cur=s; TU.t=0; TU.key=''; TU.frz=s.frz?1:0; const e=$('tut'); if(drag&&!s.drag)drag=null;
+  $('tuImg').src=SPR.saint||''; $('tuName').textContent=M.saint.name; $('tuTxt').innerHTML=s.t.replace(/！\|/g,'！ <wbr>').replace(/\|/g,'<wbr>');   // 区切りのよい所だけで改行
+  $('tuBtn').innerHTML=(s.sub?`<button class="btn sub" data-tu="skip">${s.sub}</button>`:'')+(s.btn?`<button class="btn" data-tu="ok">${s.btn}</button>`:'');
+  $('tuSkip').style.display=s.main&&!s.btn?'':'none'; e.classList.toggle('soft',!!s.soft); $('sBattle').classList.toggle('tuon',!s.soft); e.classList.add('on'); tuPlace(); requestAnimationFrame(()=>{if(TU.cur===s)e.classList.add('show');}); sfx('order');
+}
+function tuHide(){TU.cur=null;TU.frz=0;TU.w=0;const e=$('tut');e.classList.remove('show');$('tuHand').style.opacity=0;$('sBattle').classList.remove('tuon');setTimeout(()=>{if(!TU.cur)e.classList.remove('on','soft');},220);}
+function tuNext(){const s=TU.cur;tuHide();if(!s)return;if(s.main){TU.i++;TU.w=0;if(TU.i>=TUS.length||s.id==='end'){TU.m=0;tuP().main=1;saveProfile();}}else{tuP()[s.id]=1;saveProfile();}TU.cool=.7;}
+function tuSkipAll(){tuHide();TU.m=0;G.tq=null;P.tut=Object.assign({},TUALL);saveProfile();play('tap');setMsg('まずは「召喚」→ 手持ちのキャラを下のエリアへドラッグ！');}
+function tutTick(dt){
+  if(!G||G.stage!==1||$('modal').classList.contains('on')) {if(TU.cur&&G&&(G.phase==='over'||G.phase==='clear'))tuHide();return;}
+  if(G.phase==='over'||G.phase==='clear'){if(TU.cur)tuHide();TU.m=0;return;}
+  TU.cool=Math.max(0,(TU.cool||0)-dt); const c=TU.cur;
+  if(c){ TU.t+=dt; if((c.done&&c.done())||(c.soft&&TU.t>c.soft)){tuNext();return;} tuPlace(); tuHand(); return; }
+  if(TU.m){ const s=TUS[TU.i]; if(!s){TU.m=0;return;} if(s.pre&&!s.pre()){TU.w=0;return;} TU.w=(TU.w||0)+dt; if(TU.w<(s.w||.15)||drag) return;
+    if((s.done&&s.done())||(s.skip&&s.skip())){TU.i++;TU.w=0;return;} s.main=1; tuShow(s); return; }
+  if(TU.cool>0||drag||!tuP().main) return; const p=tuP();
+  for(const s of TUT1) if(!p[s.id]&&s.when()){tuShow(s);return;}
+}
+/* ---- 光らせる所・吹き出し・指 ---- */
+function tuPlace(){
+  const s=TU.cur, a=$('app').getBoundingClientRect(), R=(s.tgt?s.tgt():[]).map(([x,y,w,h])=>[x-a.left-5,y-a.top-5,w+10,h+10]), st=$('stage').getBoundingClientRect(), key=R.map(r=>r.map(Math.round).join()).join('|')+a.height;
+  if(key===TU.key) return; TU.key=key; TU.R=R;
+  const g=c=>R.map(r=>`<rect x="${r[0].toFixed(1)}" y="${r[1].toFixed(1)}" width="${r[2].toFixed(1)}" height="${r[3].toFixed(1)}" rx="12"${c}/>`).join(''); $('tuH').innerHTML=g(' fill="#000"'); $('tuR').innerHTML=g('');
+  const Q=s.one?R.slice(0,1):R, b=$('tuBox'), top=Q.length?Math.min(...Q.map(r=>r[1])):0, bot=Q.length?Math.max(...Q.map(r=>r[1]+r[3])):0, y0=st.top-a.top+10, h=b.offsetHeight;
+  let y=!R.length?y0+(st.height-h)*.3:top>y0+h+14?(s.soft?top-h-66:Math.min(y0+st.height*.1,top-h-16)):bot+16; b.style.top=clamp(y,8,a.height-h-10)+'px'; $('tuSkip').style.top=(st.top-a.top+8)+'px';
+  if(y<st.top-a.top+48&&$('tuSkip').style.display!=='none') b.style.top=Math.min(top-h-10,st.top-a.top+48)+'px';
+}
+function tuHand(){
+  const h=$('tuHand'), R=TU.R||[], s=TU.cur; if(!R.length||(drag&&drag.moved)){h.style.opacity=0;return;} const c=r=>[r[0]+r[2]/2,r[1]+r[3]/2]; let [x,y]=c(R[0]),o=1,k=1,t=TU.t;
+  if(s.drag&&R[1]){const q=(t%2.1)/2.1,[x1,y1]=c(R[1]),m=clamp((q-.18)/.5,0,1),e=m*m*(3-2*m); x+=(x1-x)*e; y+=(y1-y)*e; k=q<.1?1.18-q*1.8:1; o=q<.08?q/.08:q>.86?Math.max(0,(1-q)/.14):1; }
+  else{const b=Math.abs(Math.sin((t%1.05)/1.05*Math.PI)), up=R[0][1]>$('app').offsetHeight*.8; if(up){y=R[0][1]+7-13*b; o=1; h.style.opacity=o; h.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(180deg)`; return;} k=1+.2*b; y+=8*b; }   // 下のボタンは、文字が隠れないように上から指す
+  h.style.opacity=o; h.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;
+}
+/* ---- 教えている間は、光っている所だけさわれる ---- */
+const tuBlock=ev=>{
+  const s=TU.cur; if(!s||s.soft||screen!=='battle'||$('modal').classList.contains('on')) return; const el=ev.target;
+  if(el.closest&&(el.closest('#tuBox')||el.closest('#tuSkip')||el.closest('#bBack'))) return;
+  if(ev.type==='click'&&!ev.clientX&&!ev.clientY) return;
+  let L=(s.grab?s.grab():s.tgt?s.tgt():[]); if(s.one||s.id==='merge'||s.id==='slot') L=s.one?L.slice(0,1):L; if(s.id==='put1'||s.id==='put3') L=G.bench.map((v,i)=>v?tuBen(i):null).filter(Boolean);
+  if(L.some(([x,y,w,h])=>ev.clientX>x-8&&ev.clientX<x+w+8&&ev.clientY>y-8&&ev.clientY<y+h+8)) return;
+  ev.stopPropagation(); ev.preventDefault(); if(ev.type==='pointerdown'){const e=$('tut');e.classList.remove('no');void e.offsetWidth;e.classList.add('no');}
+};
+for(const k of ['pointerdown','click']) $('app').addEventListener(k,tuBlock,{capture:true});
+const tuTo=t=>{const s=TU.cur;return s&&s.to&&t&&!s.to(t)?null:t;};   // 教えている場所にだけ置ける（まちがえて売らないように）
+$('tuBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-tu]');if(!b)return;if(b.dataset.tu==='skip'){tuSkipAll();return;}play('tap');tuNext();});
+$('tuSkip').onclick=tuSkipAll;
+$('stgTut').onclick=()=>{P.tut={};$('stgGo').click();};
 /* ---- 表示の同期 ---- */
 const T=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
 function syncUI(){
@@ -5076,7 +5200,7 @@ function frame(ts){
   if(screen==='battle'&&G){
     if(G.intro) introTick(dt);
     partsUpdate(dt);
-    const n=G.phase==='battle'&&!noFast()?speed:1;
+    tutTick(dt); const n=TU.frz&&G.phase==='battle'?0:G.phase==='battle'&&!noFast()?speed:1;
     for(let k=0;k<n;k++) update(dt);
     handleEvents(); syncUI(); draw(); nkBig();
   }else nkOvOff();
