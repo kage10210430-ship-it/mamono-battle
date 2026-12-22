@@ -12,8 +12,8 @@
   "standalone"
  ],
  "orientation": "portrait",
- "background_color": "#a8e4ff",
- "theme_color": "#a8e4ff",
+ "background_color": "#FFC91F",
+ "theme_color": "#FFC91F",
  "icons": [
   {
    "src": "icon-192.png",
