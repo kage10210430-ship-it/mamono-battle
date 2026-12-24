@@ -484,7 +484,6 @@ const CONFIG = {
   GOD: { DAMAGE: 120 },               // 神の力：敵全体へのダメージ。1ゲーム（ステージ1回の挑戦）につき1回だけ使える
   UNIT_SIZE: 0.95, BOSS_SIZE: 2.2, MID_SIZE: 1.55, MID_PCT: 0.4,   // 中ボスの大きさ・割合ダメージの倍率    // キャラの見た目の大きさ（全員共通、ボスだけ大きい）
   RADIUS: 0.38, BOSS_RADIUS: 0.78,    // ぶつかり判定の半径
-  KITE_DIST: 0.9,                     // 遠くから攻撃する子は、敵がこれより近いと下がる
   ENRAGE_TIME: 80,                    // この秒数を過ぎると敵がいかって、だんだん強く速くなる（長引き防止）
 
   // 役割ボーナス：フィールドにいる仲間のクラス（役割）の種類が多いほど、全員の攻撃・回復が上がり、受けるダメージが減る
@@ -609,14 +608,14 @@ const CONFIG = {
   ],
   // ステージ：boss＝WAVE 8 のボス、hp・atk＝ボスの体力・攻撃の倍率、cnt＝WAVE 1〜7 のモンスターの数の倍率、mix＝そのステージで多めに出るモンスター（回復役が多い・コウモリが多い…で、対策のちがう編成が必要になる）、tint＝背景の色合い
   STAGES: [
-    { name:'はじまりの草原', boss:'slimeking', zako:'zako1', bg:'bg1', hp:1.064, atk:1.120, cnt:0.65, roster:{shroom:'shroom',bat:'bat',cactus:'cactus',golem:'golem',bulb:'bulb'} },
+    { name:'はじまりの草原', boss:'slimeking', zako:'zako1', bg:'bg1', hp:1.000, atk:0.918, cnt:0.65, roster:{shroom:'shroom',bat:'bat',cactus:'cactus',golem:'golem',bulb:'bulb'} },
     { name:'まよいの森', boss:'treant', zako:'zako2', bg:'bg2', hp:1.485, atk:1.111, cnt:0.71, roster:{shroom:'donguri',bat:'fukuro',cactus:'cactus',golem:'kirikabu',bulb:'bulb'}, mix:{bulb:1.5}, tint:'#b5d6a8', mode:'multiply' },
-    { name:'しずくの湖', boss:'kraken', zako:'zako3', bg:'bg3', hp:1.708, atk:1.244, cnt:0.84, roster:{shroom:'kaeru',bat:'tobiuo',cactus:'teppou',golem:'golem',bulb:'kurage'}, mix:{bat:1.4}, tint:'#a9cdef', mode:'multiply' },
+    { name:'しずくの湖', boss:'kraken', zako:'zako3', bg:'bg3', hp:1.708, atk:1.169, cnt:0.84, roster:{shroom:'kaeru',bat:'tobiuo',cactus:'teppou',golem:'golem',bulb:'kurage'}, mix:{bat:1.4}, tint:'#a9cdef', mode:'multiply' },
     { name:'ほのおの火山', boss:'ifrit', zako:'zako4', bg:'bg4', hp:1.680, atk:1.092, cnt:0.85, roster:{shroom:'hinoko',bat:'bat',cactus:'yadokari',golem:'magma',bulb:'bulb'}, mix:{cactus:1.3}, tint:'#ffab80', mode:'multiply' },
     { name:'こおりの雪原', boss:'fenrir', zako:'zako5', bg:'bg5', hp:1.968, atk:1.292, cnt:0.93, roster:{shroom:'shroom',bat:'usagi',cactus:'tsurara',golem:'yukidaruma',bulb:'kurage'}, mix:{golem:1.35}, tint:'#7f95ad', mode:'screen' },
     { name:'いかずちの山', boss:'raiju', zako:'zako6', bg:'bg6', hp:2.880, atk:1.526, cnt:0.95, roster:{shroom:'donguri',bat:'itachi',cactus:'kumo',golem:'oni',bulb:'bulb'}, mix:{bat:1.25,cactus:1.25}, tint:'#a7a0d6', mode:'multiply' },
-    { name:'やみの墓所', boss:'lich', zako:'zako7', bg:'bg7', hp:2.70, atk:1.07, cnt:0.93, roster:{shroom:'honehei',bat:'hitodama',cactus:'cactus',golem:'kirikabu',bulb:'yurei'}, mix:{bulb:2.0,golem:1.2}, tint:'#7e6fa3', mode:'multiply' },
-    { name:'魔竜の城', boss:'dking', zako:'zako8', bg:'bg8', hp:1.80, atk:1.08, cnt:0.82, roster:{shroom:'honehei',bat:'itachi',cactus:'chibidora',golem:'yamikishi',bulb:'yurei'}, mix:{golem:1.2,cactus:1.15,bulb:1.5}, tint:'#c7848a', mode:'multiply' },
+    { name:'やみの墓所', boss:'lich', zako:'zako7', bg:'bg7', hp:2.565, atk:0.942, cnt:0.93, roster:{shroom:'honehei',bat:'hitodama',cactus:'cactus',golem:'kirikabu',bulb:'yurei'}, mix:{bulb:2.0,golem:1.2}, tint:'#7e6fa3', mode:'multiply' },
+    { name:'魔竜の城', boss:'dking', zako:'zako8', bg:'bg8', hp:1.746, atk:0.886, cnt:0.82, roster:{shroom:'honehei',bat:'itachi',cactus:'chibidora',golem:'yamikishi',bulb:'yurei'}, mix:{golem:1.2,cactus:1.15,bulb:1.5}, tint:'#c7848a', mode:'multiply' },
     { name:'ねこのみやこ', ura:true, boss:'nekomaster', hp:6.486, atk:2.138, cnt:1.25, midHp:0.37, midAtk:0.5, zako:'zako9', bg:'bg9', tint:'#8a74d6', mode:'multiply',
       waves:[{'donguri': 2, 'fukuro': 1}, {'kaeru': 3, 'tobiuo': 1, 'teppou': 1}, {'hinoko': 4, 'usagi': 2, 'yadokari': 1, 'magma': 1}, {'honehei': 4, 'itachi': 3, 'kumo': 2, 'bulb': 1}, {'shroom': 5, 'hitodama': 3, 'chibidora': 2, 'yukidaruma': 2, 'yurei': 1}, {'donguri': 5, 'kaeru': 4, 'bat': 3, 'cactus': 2, 'kirikabu': 1, 'kurage': 1}, {'hinoko': 6, 'itachi': 5, 'yadokari': 3, 'magma': 3, 'yurei': 2}, {'mid': ['slimeking', 'treant', 'kraken', 'ifrit']}, {'honehei': 7, 'usagi': 5, 'tsurara': 4, 'yukidaruma': 4, 'bulb': 2}, {'kaeru': 8, 'tobiuo': 6, 'teppou': 4, 'oni': 4, 'kurage': 3}, {'hinoko': 9, 'hitodama': 7, 'kumo': 5, 'magma': 4, 'yurei': 3}, {'honehei': 10, 'itachi': 8, 'chibidora': 5, 'yamikishi': 5, 'yurei': 3}, {'mid': ['fenrir', 'raiju', 'lich', 'dking']}, {'donguri': 10, 'hitodama': 8, 'chibidora': 6, 'yamikishi': 6, 'oni': 3, 'yurei': 3}, {'boss': 1}] },   // 裏ステージ：WAVE 15。8と13は歴代ボスが中ボスで出る
     { name:'じごくの だいどころ', ura:true, tag:'超', lab:'超裏ステージ', boss:'dmama', hp:6.6, atk:1.8, cnt:1.2, midHp:0.4, midAtk:0.52, zako:'zako10', bg:'bg10', tint:'#7a3a5a', mode:'multiply',
@@ -883,10 +882,6 @@ function stepAnim(o,dx,spd,dt){
   if(st!==o.step){o.step=st;const w=(MOTIONS[o.type]||{}).walk;
     if(w!=='glide'&&w!=='flap'&&(w==='stomp'||w==='dash'||Math.random()<.45))addFx({k:'dust',x:o.x+(Math.random()-.5)*.2,y:o.y+.36,life:w==='stomp'?.45:.35,big:w==='stomp'});}
 }
-function flee(o,from,spd,dt){
-  const dx=o.x-from.x,dy=o.y-from.y,d=Math.hypot(dx,dy)||1;
-  o.x+=dx/d*spd*dt; o.y+=dy/d*spd*dt; o.vx=dx/d; o.vy=dy/d; stepAnim(o,dx,spd,dt);
-}
 function faceTo(o,t){const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy)||1;o.ax=dx/d;o.ay=dy/d;if(Math.abs(dx)>.02)o.face=dx>0?1:-1;}
 function byId(id){for(const a of G.enemies)if(a.id===id)return a;for(const a of G.units)if(a.id===id)return a;return null;}
 /* 攻撃モーションを始めて、MOTIONS の hit のタイミングで fn（ダメージなど）を実行する */
@@ -1057,7 +1052,6 @@ function allyAct(v,dt){
     }
     if(e){
       const d=dist(v,e);
-      if(d<C.KITE_DIST) flee(v,e,m.spd*.75,dt);
       if(d<=m.range&&v.cd2<=0&&v.anim<=0){v.cd2=m.rate*1.5;const dmg=m.atk*umul(v)*atkMul;strike(v,e,()=>{const tt=e.hp>0?e:enemyTarget(v,m);if(tt)shoot(v,tt,m,dmg);},'flick',.3,.5);}
       else if(d>m.range&&(!best||best===v||!G.units.some(w=>w!==v&&!w.dead))) moveToward(v,e.x,e.y,m.spd,dt,m.range*.9);
       else if(!best&&d>m.range+.4){
@@ -1069,8 +1063,7 @@ function allyAct(v,dt){
   }
   if(!e) return;
   const d=dist(v,e), reach=m.kind==='melee'?rad(v)+rad(e)+m.range:m.range;
-  if(m.kind!=='melee'&&d<C.KITE_DIST) flee(v,e,m.spd*.75,dt);
-  else if(d>reach){moveToward(v,e.x,e.y,m.spd,dt,reach*.92);return;}
+  if(d>reach){moveToward(v,e.x,e.y,m.spd,dt,reach*.92);return;}
   if(v.cd>0) return;
   v.cd=rateOf(v,m);
   const dmg=m.atk*umul(v)*atkMul;
@@ -1574,12 +1567,14 @@ function statusUpdate(dt){
     if(b&&Math.random()<dt*.8) addFx({k:'note',x:v.x+(Math.random()-.5)*.4,y:v.y-.6,life:.8});
   }
 }
-function separate(){
+function separate(dt=1/60){   // 敵と味方がぶつかったときは、敵だけがよける（味方は押されて動かない）
   const bs=[...G.units.filter(v=>!v.dead),...G.enemies.filter(e=>e.hp>0&&!e.mvf)];
   for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){
     const a=bs[i],b=bs[j],min=rad(a)+rad(b);let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
     if(d>=min) continue;
     if(d<1e-4){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy);}
+    const ua=a.star!=null,ub=b.star!=null;
+    if(ua!==ub){const e=ua?b:a,k=(ua?1:-1)*Math.min(min-d,(e.boss?1.8:4)*dt)/d;e.x+=dx*k;e.y+=dy*k;continue;}   // 重なっても、いきなり飛ばずにすべって離れる
     const wa=a.boss?.1:1,wb=b.boss?.1:1,s=(min-d)/(wa+wb);
     a.x-=dx/d*s*wa;a.y-=dy/d*s*wa;b.x+=dx/d*s*wb;b.y+=dy/d*s*wb;
   }
@@ -1612,7 +1607,7 @@ function update(dt){
   G.rc=roleCount(G.units); G.rb=roleBonus(G.rc);
   shotsUpdate(dt);
   statusUpdate(dt);
-  separate();
+  separate(dt);
   for(const e of G.enemies) if(e.hp<=0&&!e.gone){
     e.gone=1;G.shard+=E[e.type].reward;while(G.shard>=C.SHARDS_PER_CORE){G.shard-=C.SHARDS_PER_CORE;G.money++;addFx({k:'num',x:e.x,y:e.y-.85,txt:'+1コア',col:'#7fe0ff',life:1.1});G.events.push({t:'core'});}G.kills++;sfx('edie');
     addFx(e.boss?{k:'bdie',key:e.type,x:e.x,y:e.y,face:e.face,mid:e.mid,st:BOSS_DIE[e.type]||'topple',life:e.mid?1.5:e.type==='nekomaster'?3.4:e.type==='dmama'?7:e.type==='kid'?12:2.1}:enemyDieFx(e));
