@@ -48,7 +48,7 @@ img{object-fit:contain}
 .scr.on{display:flex}
 .btn{border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);background:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;min-height:48px}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.btn.nofast{filter:grayscale(1);opacity:.5}
+
 .btn:disabled{filter:grayscale(1);opacity:.5;transform:none;box-shadow:0 4px 0 var(--ink);cursor:default}
 .btn:focus-visible,.chip:focus-visible,.mc:focus-visible,.tab:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .btn b{font-weight:400}
@@ -1305,7 +1305,7 @@ function nkKage(e,t,atk){
 }
 /* ===== 超裏「デビルママ」とラスト「なぞのこども」の攻撃（計算の部分） =====
    通常攻撃は4種類ずつを順番に、大技は2種類＋子分。体力が半分を切ると第2段階（げきおこ／まだまだ〜！） */
-const SIDEN={nekomaster:1,dmama:1,kid:1};   // 数字をわきに出し、早送りできない大ボス
+const SIDEN={nekomaster:1,dmama:1,kid:1};   // 数字をわきに出す大ボス
 const BKN={dmama:1,kid:1};
 const bkAt=(s,fn)=>{(G.later||(G.later=[])).push({t:Math.max(.001,s),fn});};
 function bkHit(e,v,atk,k,o){   // 1人に当てる。o：pct＝割合ダメージの係数、stun＝動けない秒
@@ -4979,7 +4979,6 @@ function autoMergeAll(){
   setMsg(`まとめて合体！ ${n}回合体した`); saveRun(); return n;
 }
 $('bGod').onclick=()=>{if(G&&G.phase==='prep'){autoMergeAll();return;}if(useGod().ok) setMsg('神の力！ 天の雷が敵をつらぬいた（このゲームではもう使えない）');};
-const noFast=()=>!!(G&&isBossWave(G.wave)&&SIDEN[stageDef().boss]);
 $('bGo').onclick=()=>{
   if(G.intro) return;
   if(G.phase==='prep'){
@@ -4989,7 +4988,7 @@ $('bGo').onclick=()=>{
     if(!isBossWave(G.wave)) addFx({k:'banner',txt:`WAVE ${G.wave}`,x:FW/2,y:FH*.4,life:1.4});
     setMsg('バトル開始！');
     setBgm(isBossWave(G.wave)||isMidWave(G.wave)?'boss':'battle');
-  }else if(G.phase==='battle'){if(noFast()){play('deny');return;}speed=speed===1?2:1;play('tap');}
+  }else if(G.phase==='battle'){speed=speed===1?2:1;play('tap');}
 };
 /* ===== ステージ1のチュートリアル =====
    はじめてステージ1に入ったとき、聖女セシリアが、さわる所を光らせながら順番に教える。
@@ -5108,8 +5107,8 @@ function syncUI(){
   T(bgd.querySelector('small'),G.godUsed?'使用ずみ':battle?'1回だけ！':'バトル中に1回');
   bgd.querySelector('i').style.width=(battle&&!G.godUsed?100:0)+'%';}
   bo.disabled=!(prep||battle);
-  T(bo.firstElementChild,battle?`速さ ×${noFast()?1:speed}`:'開始');
-  T(bo.lastElementChild,battle?(noFast()?'早送り不可':'タップで切替'):`WAVE ${G.wave}`); bo.classList.toggle('nofast',!!(battle&&noFast()));
+  T(bo.firstElementChild,battle?`速さ ×${speed}`:'開始');
+  T(bo.lastElementChild,battle?'タップで切替':`WAVE ${G.wave}`);
 }
 function endRun(win){
   const sg=G.stage, NS=C.STAGES.filter(x=>!x.ura).length, coins=runCoins(G.cleared,win,sg), boss=C.STAGES[sg-1].boss;
@@ -5155,7 +5154,7 @@ function frame(ts){
   if(screen==='battle'&&G){
     if(G.intro) introTick(dt);
     partsUpdate(dt);
-    tutTick(dt); resT=Math.max(0,resT-dt); const n=(TU.frz||resT>0)&&G.phase==='battle'?0:G.phase==='battle'&&!noFast()?speed:1;
+    tutTick(dt); resT=Math.max(0,resT-dt); const n=(TU.frz||resT>0)&&G.phase==='battle'?0:G.phase==='battle'?speed:1;
     for(let k=0;k<n;k++) update(dt);
     handleEvents(); syncUI(); draw(); nkBig();
   }else nkOvOff();
